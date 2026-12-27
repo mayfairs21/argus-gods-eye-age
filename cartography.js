@@ -100,7 +100,7 @@ function findBounds(q) {
 }
 function boundsCaption() {
   $('#boundsCount').textContent =
-    ['states', 'counties', 'places'].filter((n) => layersUS[n]).length + ' on'
+    ['states', 'counties', 'places', 'names'].filter((n) => layersUS[n]).length + ' on'
 }
 function boundaryOptions() {
   preparePlaceSearch()

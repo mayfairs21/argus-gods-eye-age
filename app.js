@@ -179,6 +179,8 @@ let events = [],
   cats = [],
   sats = [],
   cams = [],
+  cellTowers = [],
+  cellOn = false,
   sources = [],
   areas = [],
   stats,
@@ -897,6 +899,11 @@ function layerSettings() {
   )
 }
 $('#custom').onclick = layerSettings
+$('#cellTowers').onclick = () => {
+  cellOn = !cellOn
+  $('#cellTowers').setAttribute('aria-checked', cellOn)
+  drawPoints()
+}
 document.addEventListener('click', (e) => {
   let b = e.target.closest('button')
   if (!b) return

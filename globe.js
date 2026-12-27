@@ -445,6 +445,7 @@ function drawPoints(fast = false) {
       if (z < 0.035 || !on(x, y)) continue
       if (
         !topicMode &&
+        !liveMode &&
         !flat &&
         k === 1 &&
         zoom < 2 &&
@@ -493,6 +494,18 @@ function drawPoints(fast = false) {
         if (winner) add(winner.x, winner.y, winner.e)
         else options[k] = []
       }
+    }
+  }
+  if (cellOn && cellTowers.length) {
+    ctx.fillStyle = '#ffcf58cc'
+    for (let e of cellTowers) {
+      if (!Number.isFinite(e.lat) || !Number.isFinite(e.lon)) continue
+      let [x, y, z] = proj(e.lat, e.lon)
+      if (z < 0.035 || !on(x, y)) continue
+      ctx.beginPath()
+      ctx.arc(x, y, 1.6, 0, TAU)
+      ctx.fill()
+      hit.push({ x, y, e })
     }
   }
   if (!topicMode && types[2].on && sats.length) {
@@ -1007,6 +1020,8 @@ async function init() {
     .map(bindEvent)
     .sort((a, b) => b.ts - a.ts)
   cats = [...new Map(events.map((e) => [e.category, e.k])).entries()].sort()
+  cellTowers = events.filter((e) => e.category === 'cell_tower')
+  $('#cellCount').textContent = num(cellTowers.length)
   cams = ca.cameras.map((e) =>
     bindEvent({
       ...e,

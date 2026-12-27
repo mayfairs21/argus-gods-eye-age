@@ -2385,3 +2385,7 @@ details p {
 /* Satellites & Footprints long label: keep toggle inside panel */
 #layers .layer { padding: 0 14px; gap: 8px; overflow: hidden; }
 #layers .layer small { flex: none; }
+/* Layer panel: no clipped rows */
+#layers { overflow-y: auto; }
+#layers .layer { white-space: nowrap; }
+#layers .layer small { margin-left: auto; padding-left: 6px; }

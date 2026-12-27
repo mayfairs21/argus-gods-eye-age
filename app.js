@@ -181,6 +181,8 @@ let events = [],
   cams = [],
   cellTowers = [],
   cellOn = false,
+  outages = [],
+  powerOn = false,
   sources = [],
   areas = [],
   stats,
@@ -902,6 +904,61 @@ $('#custom').onclick = layerSettings
 $('#cellTowers').onclick = () => {
   cellOn = !cellOn
   $('#cellTowers').setAttribute('aria-checked', cellOn)
+  drawPoints()
+}
+$('#powerOutages').onclick = async () => {
+  powerOn = !powerOn
+  $('#powerOutages').setAttribute('aria-checked', powerOn)
+  if (powerOn && !outages.length) {
+    $('#powerCount').textContent = '…'
+    try {
+      let d = await (
+        await fetch(
+          'https://ornl.opendatasoft.com/api/explore/v2.1/catalog/datasets/odin-real-time-outages-county/exports/geojson?where=metersaffected>=25&select=county,state,metersaffected,cause,name,reportedstarttime',
+        )
+      ).json()
+      outages = (d.features || [])
+        .map((f) => {
+          let pts = []
+          let walk = (a) =>
+            Array.isArray(a[0]) ? a.forEach(walk) : pts.push(a)
+          walk(f.geometry?.coordinates || [])
+          if (!pts.length) return null
+          let lon = pts.reduce((s, p) => s + p[0], 0) / pts.length,
+            lat = pts.reduce((s, p) => s + p[1], 0) / pts.length,
+            p = f.properties
+          return {
+            id: 'odin-' + p.state + p.county + p.name,
+            title:
+              p.county +
+              ' County, ' +
+              p.state +
+              ' — ' +
+              num(p.metersaffected) +
+              ' customers out',
+            category: 'power_outage',
+            source: 'DOE/ORNL ODIN',
+            lat,
+            lon,
+            severity: Math.min(10, 3 + Math.log10(p.metersaffected + 1) * 2),
+            ts: Date.parse(p.reportedstarttime) / 1000 || now,
+            props: {
+              utility: (p.name || '').replace(/,\d+$/, ''),
+              cause: p.cause || 'Not reported',
+              customers_out: p.metersaffected,
+            },
+            k: 7,
+          }
+        })
+        .filter(Boolean)
+      outages.forEach((e) => idmap.set(e.id, e))
+      $('#powerCount').textContent = num(
+        outages.reduce((s, e) => s + e.props.customers_out, 0),
+      )
+    } catch {
+      $('#powerCount').textContent = 'err'
+    }
+  }
   drawPoints()
 }
 document.addEventListener('click', (e) => {

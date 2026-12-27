@@ -496,6 +496,22 @@ function drawPoints(fast = false) {
       }
     }
   }
+  if (powerOn && outages.length) {
+    for (let e of outages) {
+      let [x, y, z] = proj(e.lat, e.lon)
+      if (z < 0.035 || !on(x, y)) continue
+      let rad = clamp(1.5 + Math.log10(e.props.customers_out + 1) * 1.6, 2, 8)
+      ctx.fillStyle = '#ffd60a33'
+      ctx.beginPath()
+      ctx.arc(x, y, rad * 2.2, 0, TAU)
+      ctx.fill()
+      ctx.fillStyle = '#ffd60ae6'
+      ctx.beginPath()
+      ctx.arc(x, y, rad, 0, TAU)
+      ctx.fill()
+      hit.push({ x, y, e })
+    }
+  }
   if (cellOn && cellTowers.length) {
     ctx.fillStyle = '#ffcf58cc'
     for (let e of cellTowers) {

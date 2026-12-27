@@ -183,6 +183,7 @@ let events = [],
   cellOn = false,
   outages = [],
   powerOn = false,
+  AGE = {},
   sources = [],
   areas = [],
   stats,
@@ -911,6 +912,20 @@ $('#powerOutages').onclick = async () => {
   $('#powerOutages').setAttribute('aria-checked', powerOn)
   if (powerOn && !outages.length) {
     $('#powerCount').textContent = '…'
+    try {
+      // MassOutage snapshot first (fuller coverage), ODIN fallback
+      let snap = await (await fetch('data/power-outages.json')).json()
+      if (snap.events?.length) {
+        outages = snap.events.map((e) => ({ ...e, k: 7, ts: snap.generated }))
+        outages.forEach((e) => idmap.set(e.id, e))
+        $('#powerCount').textContent = num(snap.count)
+        $('#powerOutages').title =
+          'Nationwide power outages by county (MassOutage.com)'
+        drawPoints()
+        return
+      }
+      throw new Error('empty snapshot')
+    } catch {}
     try {
       let d = await (
         await fetch(

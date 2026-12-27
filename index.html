@@ -20,6 +20,7 @@
     <script defer src="live.js"></script>
     <script defer src="intel.js"></script>
     <script defer src="globe.js"></script>
+    <script defer src="layers.js"></script>
   </head>
   <body>
     <header id="top">
@@ -134,10 +135,40 @@
             id="powerOutages"
             role="switch"
             aria-checked="false"
-            title="Nationwide power outages by county (DOE/ORNL ODIN)"
+            title="Nationwide power outages by county (MassOutage.com; ODIN fallback)"
           >
             <i data-i="Zap"></i>Power outages<small id="powerCount"></small
             ><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #42d6ff" id="lyr-aircraft" role="switch" aria-checked="false" title="Live/archived aircraft positions">
+            <i data-i="Plane"></i>Aircraft<small id="cnt-aircraft"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #2ee6bf" id="lyr-ships" role="switch" aria-checked="false" title="Vessel positions (AIS archive)">
+            <i data-i="Ship"></i>Ships<small id="cnt-ships"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #f472b6" id="lyr-cameras" role="switch" aria-checked="false" title="Public agency cameras — click a dot">
+            <i data-i="Video"></i>Cameras<small id="cnt-cameras"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #fb923c" id="lyr-flock" role="switch" aria-checked="false" title="Flock Safety license-plate readers (OpenStreetMap)">
+            <i data-i="Binoculars"></i>Flock ALPR<small id="cnt-flock"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #facc15" id="lyr-lightning" role="switch" aria-checked="false" title="GOES GLM lightning flashes">
+            <i data-i="CloudLightning"></i>Lightning<small id="cnt-lightning"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #38bdf8" id="lyr-gauges" role="switch" aria-checked="false" title="USGS stream gauges nationwide">
+            <i data-i="Gauge"></i>River gauges<small id="cnt-gauges"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #ff6b35" id="lyr-perimeters" role="switch" aria-checked="false" title="NIFC/WFIGS wildfire perimeters">
+            <i data-i="Flame"></i>Fire perimeters<small id="cnt-perimeters"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #e879f9" id="lyr-gpsjam" role="switch" aria-checked="false" title="GPS interference % by area (gpsjam.org)">
+            <i data-i="Radio"></i>GPS jamming<small id="cnt-gpsjam"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #7CFC00" id="issPasses" title="ISS passes over Gallatin, TN">
+            <i data-i="Satellite"></i>ISS passes<small>Gallatin</small>
+          </button>
+          <button class="layer" style="--c: #e5edff" id="dailyBrief" title="Top global + US brief from current data">
+            <i data-i="Newspaper"></i>Daily brief<small>Copy</small>
           </button>
         </div>
         <div id="layerFoot">

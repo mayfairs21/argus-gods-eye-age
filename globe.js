@@ -496,6 +496,7 @@ function drawPoints(fast = false) {
       }
     }
   }
+  if (window.drawExtraLayers) drawExtraLayers(ctx, proj, on, hit)
   if (powerOn && outages.length) {
     for (let e of outages) {
       let [x, y, z] = proj(e.lat, e.lon)
@@ -1049,6 +1050,13 @@ async function init() {
     }),
   )
   cams.forEach((e) => (e.k = 8))
+  AGE.aircraft = events.filter((e) => e.category.startsWith('aircraft'))
+  AGE.ships = events.filter((e) => e.category.includes('vessel'))
+  AGE.cameras = cams
+  for (let k of ['aircraft', 'ships', 'cameras']) {
+    let el = $('#cnt-' + k)
+    if (el) el.textContent = num(AGE[k].length)
+  }
   for (let [group, list] of Object.entries(tle.groups))
     for (let s of list) {
       let e = bindEvent({

@@ -2389,3 +2389,13 @@ details p {
 #layers { overflow-y: auto; }
 #layers .layer { white-space: nowrap; }
 #layers .layer small { margin-left: auto; padding-left: 6px; }
+/* Map layers panel enlarged (Tony 2026-12-27) */
+:root { --lw: 360px; }
+#left { max-height: calc(100% - var(--gap) - 12px); }
+#layers { flex: 1 1 auto; min-height: 280px; }
+#layers .layer, #geography button { height: 42px; font-size: 15px; }
+#geography { overflow-y: auto; flex: 0 1 auto; }
+/* Panel compact rows: fit more toggles */
+#layers .layer, #geography button { height: 34px; font-size: 14px; }
+#left .heading { height: 46px; }
+#layerFoot { padding: 6px 12px 8px; }

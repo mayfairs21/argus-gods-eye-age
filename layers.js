@@ -8,7 +8,7 @@ const EXTRA = {
   flock: { color: '#fb923c', rad: 1.3, file: 'flock' },
   lightning: { color: '#facc15', rad: 2.2, file: 'lightning' },
   gauges: { color: '#38bdf8', rad: 1.6, file: 'gauges' },
-  perimeters: { color: '#ff6b35', rad: 2.4, file: 'perimeters', poly: true },
+  perimeters: { color: '#ff6b35', rad: 4.5, file: 'perimeters', poly: true },
   gpsjam: { color: '#e879f9', rad: 2.6, file: 'gpsjam' },
 }
 for (let k of Object.keys(EXTRA)) AGE[k] = AGE[k] || []
@@ -159,16 +159,13 @@ $('#dailyBrief').onclick = () => {
   let pool = [...events]
     .filter((e) => e.severity >= 5 && e.ts > cutoff && e.ts < cutoff + 90000)
     .sort((a, b) => b.severity - a.severity || b.ts - a.ts)
-  let seen = new Set(),
-    pick = (list, n) =>
-      list
+  let pick = (list, n) => { let seen = new Set(); return list
         .filter((e) => {
           let key = e.category + e.title.slice(0, 40)
           if (seen.has(key)) return false
           seen.add(key)
           return true
-        })
-        .slice(0, n)
+        }).slice(0, n) }
   let global = pick(pool, 10),
     us = pick(
       pool.filter(

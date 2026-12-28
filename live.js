@@ -336,6 +336,9 @@ const panes = {
   coast: 'Coast',
   brief: 'Bulletins',
   tech: 'Tech',
+  economy: 'Economy',
+  world: 'World',
+  us: 'US',
   sources: 'Sources',
 }
 let hubTab = 'local',
@@ -789,21 +792,26 @@ function paintBulletins() {
   )
 }
 
-let techItems = null, techCat = ''
-function techPane() {
-  if (!techItems) {
-    fetch('data/tech.json').then(r => r.json()).then(d => { techItems = d; if (hubTab === 'tech') refreshPane() }).catch(() => { techItems = {items: []}; if (hubTab === 'tech') refreshPane() })
-    return '<p class="note">Loading tech news…</p>'
+const newsState = {}
+function newsPane(tab, label, blurb) {
+  const st = newsState[tab] || (newsState[tab] = { data: null, cat: '' })
+  if (!st.data) {
+    fetch('data/' + tab + '.json').then(r => r.json()).then(d => { st.data = d; if (hubTab === tab) refreshPane() }).catch(() => { st.data = {items: []}; if (hubTab === tab) refreshPane() })
+    return '<p class="note">Loading ' + label + ' news…</p>'
   }
-  const cats = [...new Set(techItems.items.map(i => i.category))].sort()
-  const list = techItems.items.filter(i => !techCat || i.category === techCat)
-  return '<p class="note">' + list.length + ' stories · AI, space, science, energy, engineering, biotech, longevity, robotics, computing — sources as on moremoonshots.com/news, refreshed every 15 minutes.</p>' +
-    '<div class="bar"><select id="techCat" aria-label="Tech category"><option value="">All categories</option>' +
-    cats.map(c => '<option' + (c === techCat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
+  const cats = [...new Set(st.data.items.map(i => i.category))].sort()
+  const list = st.data.items.filter(i => !st.cat || i.category === st.cat)
+  return '<p class="note">' + list.length + ' stories · ' + blurb + ', refreshed every 15 minutes.</p>' +
+    '<div class="bar"><select id="newsCat" aria-label="' + label + ' category"><option value="">All categories</option>' +
+    cats.map(c => '<option' + (c === st.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
     list.slice(0, 100).map(i =>
       '<details class="bullet"><summary><span><small>' + esc(i.category + ' · ' + i.source) + (i.ts ? ' · ' + esc(both(i.ts, true)) : '') + '</small>' + esc(i.title) + '</span></summary><div class="bar">' + linkOut(i.url, 'Read at ' + i.source) + '</div></details>'
     ).join('')
 }
+const techPane = () => newsPane('tech', 'Tech', 'AI, space, science, energy, engineering, biotech, longevity, robotics, computing — sources as on moremoonshots.com/news')
+const economyPane = () => newsPane('economy', 'Economy', 'markets, business, central banks and economic data')
+const worldPane = () => newsPane('world', 'World', 'international news and humanitarian reports')
+const usPane = () => newsPane('us', 'US', 'U.S. national, politics and Tennessee news')
 
 function sourcesPane() {
   return (
@@ -903,6 +911,9 @@ function refreshPane() {
       coast: coastPane,
       brief: briefPane,
       tech: techPane,
+      economy: economyPane,
+      world: worldPane,
+      us: usPane,
       sources: sourcesPane,
     }[hubTab](),
   )
@@ -926,8 +937,8 @@ function refreshPane() {
       e.currentTarget.textContent = 'Requested · 30s cooldown'
     }
   }
-  if (hubTab === 'tech' && $('#techCat'))
-    $('#techCat').onchange = (e) => { techCat = e.target.value; refreshPane() }
+  if (newsState[hubTab] && $('#newsCat'))
+    $('#newsCat').onchange = (e) => { newsState[hubTab].cat = e.target.value; refreshPane() }
   if (hubTab === 'local') {
     $$('[data-local-id]').forEach(
       (b) =>

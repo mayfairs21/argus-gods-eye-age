@@ -464,7 +464,9 @@ function drawPoints(fast = false) {
         i % 5
       )
         continue
+      const prior=used.size
       dot(x, y, e, k, k === 1 ? 1.5 : 1.9)
+      if(e.part!=null && used.size===prior) continue
       if (z > 0.23 && (!fast || points.length < 50)) points.push({ x, y, e, z })
     }
     options[k] = points
@@ -1006,9 +1008,8 @@ async function init() {
       'geojson-imagery_scene',
       'geojson-weather_alert',
     ].map((k) =>
-      data(k).catch((error) => {
-        if (k === 'geojson-imagery_scene' || k === 'geojson-weather_alert')
-          return { features: [] }
+      (k==='events-geo' ? data('stats').then(d=>d.complete_export ? {events:[]} : data(k)) : data(k)).catch((error) => {
+        // Reject missing parts instead of silently displaying an incomplete layer.
         throw error
       }),
     ),
@@ -1032,7 +1033,7 @@ async function init() {
     ...cities.filter((a) => a[0] !== 'Gallatin, TN'),
   ]
   events = mergeArchive(
-    [...geo.events, ...rec.events, ...streams.events],
+    st.complete_export ? rec.events : [...geo.events, ...rec.events, ...streams.events],
     scenes,
     alertPoints,
   )

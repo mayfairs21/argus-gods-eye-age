@@ -321,7 +321,7 @@ function bindEvent(e) {
     e.source,
     e.country,
     country(e),
-    e.city,
+    e.city, e.place, e.state, e.operator,
     e.props?.aoi,
     e.props?.area,
     e.props?.station,
@@ -712,7 +712,7 @@ async function downloadBundle(withData, b) {
     const files = [
       'index.html',
       'README.txt',
-      'app.js',
+      'app.js','snapshot.js','coverage.js','layers.js',
       'live.js',
       'intel.js',
       'assets/agency.json',
@@ -764,12 +764,21 @@ async function downloadBundle(withData, b) {
           ]
         : []),
     ]
+    if (withData) {
+      const manifest=await get('data/files.json')
+      files.splice(files.findIndex(p=>p.startsWith('data/')))
+      files.push('data/files.json',...manifest.map(name=>'data/'+name))
+      for (const [key] of usDefs) {
+        const meta=await get('data/us/'+key+'.json')
+        files.push('data/us/'+key+'.json',...[...meta.index,...meta.parts].map(([file])=>'data/us/'+file))
+      }
+    }
     const archive = {}
-    await Promise.all(
-      files.map(async (path) => {
-        let res = await fetch(path)
+    for(let i=0;i<files.length;i+=6)await Promise.all(
+      files.slice(i,i+6).map(async (path) => {
+        let res = await window.ageRawFetch(path)
         if (!res.ok) throw Error(path)
-        archive[path] = new Uint8Array(await res.arrayBuffer())
+        archive[path] = [new Uint8Array(await res.arrayBuffer()),{level:path.endsWith('.bin') ? 0 : 4}]
       }),
     )
     const bytes = fflate.zipSync(archive, { level: 4 })
@@ -790,7 +799,7 @@ async function downloadBundle(withData, b) {
 }
 function displaySettings() {
   show(
-    'Display settings · AGE 3.1',
+    'Display settings · AGE 3.3',
     Object.entries({
       reverseDragY: 'Reverse vertical dragging',
       borders: 'Country outlines on globe',
@@ -1029,6 +1038,18 @@ const value = (v) =>
         : 'No'
       : String(v)
 function detail(e, back) {
+  if (e.part != null && !e.props) {
+    if (e.pendingFull) return
+    e.pendingFull=true
+    const previous=$('#body').firstChild
+    fullNational(e).then(full=>{
+      delete full.pendingFull
+      Object.assign(e,full)
+      if ($('#body').firstChild===previous) detail(e,back)
+    }).catch(()=>notice('Unable to verify the inventory record. Please retry.'))
+      .finally(()=>delete e.pendingFull)
+    return
+  }
   $('#tip').hidden = true
   const cam = e.category === 'camera',
     sat = e.category === 'satellite',
@@ -1417,7 +1438,7 @@ function catalog(mode, near, initial = {}) {
   }
   if (intel) {
     $('#scope').onchange = $('#q').oninput
-    $('#dl').onclick = () => saveJSON(filtered)
+    $('#dl').onclick = () => filtered[0]?.part!=null ? exportNational(filtered,$('#dl')) : saveJSON(filtered)
     $('#chart').onclick = () => {
       let grouped = new Map(),
         s = snapshot()

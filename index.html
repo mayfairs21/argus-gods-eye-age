@@ -14,11 +14,13 @@
     <script defer src="assets/fflate.js"></script>
     <script defer src="assets/icons.js"></script>
     <script defer src="assets/satellite.min.js"></script>
+    <script defer src="snapshot.js"></script>
     <script defer src="app.js"></script>
     <script defer src="cartography.js"></script>
     <script defer src="feeds.js"></script>
     <script defer src="live.js"></script>
     <script defer src="intel.js"></script>
+    <script defer src="coverage.js"></script>
     <script defer src="globe.js"></script>
     <script defer src="layers.js"></script>
   </head>
@@ -89,7 +91,7 @@
         <div class="heading">
           <i data-i="Layers"></i>
           <h2>Map layers</h2>
-          <button class="square" id="allLayers" title="Toggle all map layers on/off" role="switch" aria-checked="true"><i data-i="Power"></i></button>
+          <button class="square" id="allLayers" title="Toggle all map layers on/off" role="switch" aria-checked="true"><i data-i="Layers"></i></button>
           <button class="square" id="foldLeft" title="Collapse layers">
             <i data-i="PanelLeftClose"></i>
           </button>
@@ -167,6 +169,9 @@
           </button>
           <button class="layer" style="--c: #ef4444" id="lyr-conflicts" role="switch" aria-checked="false" title="Ukraine front line (DeepStateMap) + UCDP conflict events + NASA FIRMS thermal + military aircraft (adsb.lol) + GDELT conflict news">
             <i data-i="Crosshair"></i>Conflicts<small id="cnt-conflicts"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #a3e635" id="lyr-disease" role="switch" aria-checked="false" title="Disease outbreaks (WHO, CDC, ECDC, PAHO)">
+            <i data-i="HeartPulse"></i>Disease &amp; outbreaks<small id="cnt-disease"></small><span class="toggle"></span>
           </button>
           <button class="layer" style="--c: #7CFC00" id="issPasses" title="ISS passes over Gallatin, TN">
             <i data-i="Satellite"></i>ISS passes<small>Gallatin</small>

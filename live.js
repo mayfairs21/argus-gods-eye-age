@@ -105,7 +105,7 @@ function scheduleFeed(k, force = false) {
   reqQueue.push(k)
   pump()
 }
-async function fetchJSON(url) {
+async function fetchOneJSON(url) {
   const controller = new AbortController(),
     timeout = setTimeout(() => controller.abort(), 22000)
   try {
@@ -804,7 +804,7 @@ function newsPane(tab, label, blurb) {
   return '<p class="note">' + list.length + ' stories · ' + blurb + ', refreshed every 15 minutes.</p>' +
     '<div class="bar"><select id="newsCat" aria-label="' + label + ' category"><option value="">All categories</option>' +
     cats.map(c => '<option' + (c === st.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
-    list.slice(0, 100).map(i =>
+    list.map(i =>
       '<details class="bullet"><summary><span><small>' + esc(i.category + ' · ' + i.source) + (i.ts ? ' · ' + esc(both(i.ts, true)) : '') + '</small>' + esc(i.title) + '</span></summary><div class="bar">' + linkOut(i.url, 'Read at ' + i.source) + '</div></details>'
     ).join('')
 }
@@ -1160,5 +1160,35 @@ async function pointForecast() {
   } catch {
     node.textContent =
       'No National Weather Service forecast returned here. Center the map over land within U.S. coverage and try again.'
+  }
+}
+
+// Collect every page of active alert, station and ArcGIS queries before updating a layer.
+async function fetchJSON(url) {
+  const base = new URL(url,location.href)
+  let u = base, doc, count=0
+  const seen=new Set()
+  for (;;) {
+    if(seen.has(u.href) || u.origin!==base.origin) throw Error('Invalid pagination')
+    seen.add(u.href)
+    const page = await fetchOneJSON(u.href)
+    if (page.error) throw Error('Provider error')
+    if (!doc) doc=page
+    if (!Array.isArray(page.features)) return doc
+    if (page!==doc) {
+      if (!page.features.length || JSON.stringify(page.features[0])===JSON.stringify(doc.features[0])) throw Error('Incomplete response')
+      for(const f of page.features) doc.features.push(f)
+    }
+    count+=page===doc ? doc.features.length : page.features.length
+    const next=page.links?.find?.(l=>l.rel==='next')?.href||page.pagination?.next
+    if (page.exceededTransferLimit || page.properties?.exceededTransferLimit) {
+      u=new URL(base)
+      u.searchParams.set('resultOffset',String(count))
+    } else if (next && (/waterdata\.usgs\.gov$/.test(base.hostname) || (base.hostname==='api.weather.gov' && base.pathname.includes('/alerts/')))) {
+      u=new URL(next,u)
+    } else {
+      if (Number.isInteger(doc.numberMatched) && doc.features.length!==doc.numberMatched) throw Error('Count mismatch')
+      return doc
+    }
   }
 }

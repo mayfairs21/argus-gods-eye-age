@@ -15,6 +15,7 @@ const EXTRA = {
   firms: { color: '#fb7185', rad: 2.2, file: 'firms' },
   milair: { color: '#93c5fd', rad: 2.6, file: 'milair' },
   gdelt: { color: '#a78bfa', rad: 2.6, file: 'gdelt' },
+  disease: { color: '#a3e635', rad: 4, file: 'disease' },
 }
 for (let k of Object.keys(EXTRA)) AGE[k] = AGE[k] || []
 const extraOn = {}
@@ -240,7 +241,7 @@ $('#allLayers').onclick = async () => {
   allOn = !allOn
   $('#allLayers').setAttribute('aria-checked', allOn)
   types.forEach((t) => (t.on = allOn))
-  $$('#geography .layer[role="switch"], #rain').forEach((b) => {
+  $$('#geography .layer[role="switch"]').forEach((b) => {
     if (b.getAttribute('aria-checked') !== String(allOn)) b.click()
   })
   for (let k of Object.keys(EXTRA)) extraOn[k] = allOn

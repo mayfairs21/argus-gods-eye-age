@@ -1,4 +1,4 @@
-ARGUS God’s Eye (AGE) | Version 3.1
+ARGUS God’s Eye (AGE) | Version 3.3
 
 Drag down to move the image down in 2D and 3D. Turn on Reverse vertical dragging in Display settings for the opposite direction. This preference is saved in the current browser. Horizontal dragging and wheel zoom are unchanged.
 
@@ -16,21 +16,11 @@ Intelligence and Data layers
 
 The Intelligence tab and Data layers button open the same catalog. Choose All original categories or a named collection. Search across report text and source fields, export the results as JSON or map the matching records with coordinates. Results returns to your filtered list. Exit returns to the previous live or archive mode. A layer map includes all report dates. Overlapping markers can share a dot at small scales. Click any individual record to inspect its original fields.
 
-The December 27, 2026 Drive export lists 69,152 records in its summary and marks both event lists as truncated. The included data supports 45,979 map records across 49 categories. These include 12 additional FAA locations for shared restriction IDs, 56 additional NWS points and 47 Sentinel-2 scene footprints. The Archive coverage table distinguishes source counts from available records. Cameras and the orbit catalog remain separate.
+U.S. transportation inventories cover all states collectively. Use the state filter and search, open any result for its source fields or export the full selection. The records reflect their source editions. Some sites are closed, private or outside the 50 states. Records without usable coordinates remain searchable.
 
-Thirteen additional sources are available on demand. Use Refresh for a new request. A retrieval time describes when AGE checked the provider. Reporting dates and coverage differ by product. The original 32 automatic sources retain their independent controls. No new account keys are embedded. Many services allow free access under their own terms and retain rights to underlying content.
+The public safety section separates active public bulletins, agency releases, links and delayed FEMA historical records. Check the issuing agency before taking action. Provider errors and cached results appear in Snapshot source checks. Road conditions by state links to the FHWA directories.
 
-TDOT notices are archived. Closure search includes partial lane, shoulder and road blocks. SmartWay provides the official current view. Nashville call feeds are independent dispatch summaries without exact coordinates. Old Hickory shows forecast inflow, in thousands of cubic feet per second. FCC license records cannot verify service availability. TVA, EPA RadNet and OFAC references are dated snapshots, stored in assets/agency.json. Active British demand uses Elexon. Never compare radiation values in different units directly.
-
-Ship reports are regional, and PortWatch counts are delayed. Shadow fleet labels are unverified collector flags. OFAC vessel joins require an exact IMO and use archived coordinates. Verify current listings with Treasury. FBI public notices reference offices or reported areas. No verified face matches were supplied. No facial recognition is performed. GDELT event coding, community messages and trending links can be inaccurate. Check original sources.
-
-Archive and installation
-
-Serve this folder with a static web server. To preview locally, use python -m http.server 8000 from the extracted folder, then open http://localhost:8000. The page loads JSON over HTTP and will not work as a file:// URL.
-
-For a new Cloudflare Pages preview, use the full ZIP with index.html at the root. Test under a separate project before changing an existing deployment. The bundled archive is read-only. The surrounding backend, API key management and AI services are not included. The UTC clock shows current time. The replay clock uses the later of the streams and stats timestamps.
-
-For an existing ARGUS export process, keep a separate copy of this theme outside the generated pages/ folder. After the original build_pages.py completes, copy the theme files into a staging folder and copy the newly generated pages/data/ into staging/data/. Deploy the staging folder. The original builder recreates pages/ on each run. Avoid placing your only theme copy there. Review the new JSON before sharing any deployment. No scripts in this download change your existing hosting or schedules.
+The website loads split data files from data/ and national inventories from data/us/. Serve over HTTP or HTTPS with the complete folder tree. For VM installation see the release README.md.
 
 Map points are sampled at global scale. Counts cover records in the selected window, including records beyond the visible hemisphere. The satellite count is the size of the element catalog. Source reports, warnings and severity are as supplied, not independently verified. Country fields can indicate registry rather than position. Highlights alternate categories and prioritize severity within each. Activity bars use a logarithmic scale. Saved items and preferences stay in this browser. See assets/credits.txt for attributions.
 

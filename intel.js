@@ -213,11 +213,11 @@ const arcRows = (d) => {
 }
 function topicAttribution(e) {
   const t = topics[e.extra]
-  let note = t
+  let note = t?.snapshot || (t
     ? t.kind === 'Reference'
       ? 'Dated reference · collected 27 Dec 2026'
       : 'On demand · ' + t.title
-    : archiveNote()
+    : archiveNote())
   if (e.category === 'sanctioned_vessel')
     note += ' ' + topics.shadow.description
   if (e.category === 'wanted_biometric')
@@ -355,7 +355,7 @@ registerTopic(
   'gb',
   'British grid demand',
   'Zap',
-  'Half-hour demand outturn for Great Britain. Shows the newest seven days returned by Elexon.',
+  'Half-hour demand outturn for Great Britain. Includes the full returned series.',
   async () => {
     const d = await fetchJSON(
       'https://data.elexon.co.uk/bmrs/api/v1/demand/outturn?format=json',
@@ -381,7 +381,7 @@ registerTopic(
         ),
       )
       .sort((a, b) => b.ts - a.ts)
-      .slice(0, 336)
+
   },
   null,
   'https://bmrs.elexon.co.uk/',
@@ -691,7 +691,7 @@ const plainPost = (v) =>
     .replaceAll('&quot;', '"')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 270)
+
 registerTopic(
   'posts',
   'Public conversations',
@@ -972,7 +972,7 @@ function intelligence() {
   const summary =
     '<details class="coverage"><summary>Archive coverage · ' +
     num(stats.total) +
-    ' counted at source</summary><p class="note">The original system counted records before export. Both event files are marked truncated. Map records include separate locations for the same restriction. A zero means no individual map records were included in that category.</p><table><thead><tr><th>Category</th><th>Original count</th><th>On map</th></tr></thead><tbody>' +
+    ' counted at source</summary><p class="note">The original system counted records before export. The current snapshot counts each database ID once. Supplemental streams can add rows. The report catalog also includes records without coordinates.</p><table><thead><tr><th>Category</th><th>Database</th><th>In catalog</th></tr></thead><tbody>' +
     inventory
       .map(
         ([k, n, available]) =>
@@ -1110,22 +1110,29 @@ async function browse(key, query = '', filter = '', offset = 0, force = false) {
     !result ||
     force ||
     (remote && key === 'cells' && result.centerKey !== centerKey) ||
-    (remote && instant() - result.time > 300 && !offset)
+    (remote && !t.national && instant() - result.time > 300 && !offset) || (key==='safety' && !offset)
   ) {
     try {
       const rows = (await t.load())
         .slice()
         .sort((a, b) => (key === 'hickory' ? a.ts - b.ts : b.ts - a.ts))
       if (host !== $('#topicContent')) return
+      if(t.national){
+        for(const [name,old] of topicResults) if(topics[name]?.national && name!==key){
+          for(const e of old.rows)if(!saved.has(e.id))idmap.delete(e.id)
+          topicResults.delete(name)
+        }
+      }
       if (result)
         for (const e of result.rows)
-          if (e.extra && !saved.has(e.id) && !events.includes(e))
+          if (e.extra && !saved.has(e.id) && !t.national && !events.includes(e))
             idmap.delete(e.id)
       for (const e of rows) if (e.extra) idmap.set(e.id, e)
       result = { rows, time: instant(), centerKey }
       if (t.kind !== 'Drive') topicResults.set(key, result)
     } catch (err) {
       error = true
+      if (key==='safety') {result=null;topicResults.delete(key)}
     }
   }
   if (host !== $('#topicContent')) return
@@ -1153,14 +1160,14 @@ async function browse(key, query = '', filter = '', offset = 0, force = false) {
     (error
       ? '<p class="ageWarning">Refresh failed. Showing the last successful request.</p>'
       : '') +
-    (remote
+    (t.snapshot ? '<p class="note">'+esc(t.snapshot)+'</p>' : remote
       ? '<p class="note">Fetched ' +
         esc(both(result.time, true)) +
         ' · Refresh to request again.</p>'
       : '') +
     (['tva', 'gb'].includes(key) && all.length ? gridTrend(all) : '') +
     '<div class="bar"><input id="topicQuery" type="search" aria-label="Search layer" placeholder="' +
-    (roads ? 'Road, county, impact' : 'Search names or source fields') +
+    (t.national ? 'Search IDs, names, locations and codes' : roads ? 'Road, county, impact' : 'Search names or source fields') +
     '">' +
     (options.length > 1
       ? '<select id="topicFilter" aria-label="Filter layer"><option value="">All reports</option>' +
@@ -1205,7 +1212,7 @@ async function browse(key, query = '', filter = '', offset = 0, force = false) {
         } else if (e.category !== filter) return false
       }
       if (!words.length) return true
-      const text =
+      const text = t.national ? e.q :
         e.q +
         ' ' +
         Object.values(e.props || {})
@@ -1227,7 +1234,7 @@ async function browse(key, query = '', filter = '', offset = 0, force = false) {
     $('#topicPlot').disabled = !points.length
     $('#topicPlot').onclick = () => openTopicMap(key, points, back)
     $('#topicSave').disabled = !n
-    $('#topicSave').onclick = () => saveJSON(filtered)
+    $('#topicSave').onclick = () => t.national ? exportNational(filtered,$('#topicSave')) : saveJSON(filtered)
     set(
       '#topicRows',
       slice.map(item).join('') ||
@@ -1243,6 +1250,10 @@ async function browse(key, query = '', filter = '', offset = 0, force = false) {
       (b, i) =>
         (b.onclick = (ev) => {
           ev.stopPropagation()
+          if (t.national && !slice[i].props) {
+            fullNational(slice[i]).then(info=>{ Object.assign(slice[i],info); if(host===$('#topicContent')) b.click() }).catch(()=>notice('Record unavailable. Reload the inventory.'))
+            return
+          }
           detail(slice[i], back)
           if (mappedTopic(slice[i]))
             $('#showMap').onclick = () =>

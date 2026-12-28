@@ -2,22 +2,19 @@
 const archiveTypes = types,
   publicTypes = [
     ['Airport weather', 'TowerControl', '#59defa', 'airport_weather'],
-    [
-      'TN waterways',
-      'Waves',
-      '#2ee6bf',
-      'river_usgswater river_temp river_waterp river_discharge',
-    ],
     ['Satellites & Footprints', 'Satellite', '#bb95ff', 'satellite'],
     ['Fire reports', 'Flame', '#ff984e', 'prescribed_fire fire_report'],
-    ['Earthquakes', 'Activity', '#ff6681', 'earthquake'],
-    ['Weather alerts', 'CloudLightning', '#77adff', 'weather_alert'],
-    ['Marine alerts', 'Ship', '#ffce53', 'marine_alert'],
     [
       'Storms & nature',
       'Mountain',
       '#d998ff',
-      'natural_event sea_ice volcano storm_track',
+      'natural_event sea_ice volcano storm_track earthquake weather_alert',
+    ],
+    [
+      'Waterways',
+      'Waves',
+      '#2ee6bf',
+      'river_usgswater river_temp river_waterp river_discharge marine_alert',
     ],
   ].map(([name, icon, c, keys]) => ({
     name,

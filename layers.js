@@ -10,6 +10,11 @@ const EXTRA = {
   gauges: { color: '#38bdf8', rad: 1.6, file: 'gauges' },
   perimeters: { color: '#ff6b35', rad: 4.5, file: 'perimeters', poly: true },
   gpsjam: { color: '#e879f9', rad: 2.6, file: 'gpsjam' },
+  frontline: { color: '#ef4444', rad: 3, file: 'frontline', poly: true },
+  conflict: { color: '#f97316', rad: 3, file: 'conflict' },
+  firms: { color: '#fb7185', rad: 2.2, file: 'firms' },
+  milair: { color: '#93c5fd', rad: 2.6, file: 'milair' },
+  gdelt: { color: '#a78bfa', rad: 2.6, file: 'gdelt' },
 }
 for (let k of Object.keys(EXTRA)) AGE[k] = AGE[k] || []
 const extraOn = {}

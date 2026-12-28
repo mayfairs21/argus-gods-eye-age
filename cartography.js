@@ -356,13 +356,12 @@ function tileURL(type, z, x, y) {
     )
   if (type === 'wx') return weatherTile(frames[chosen], z, x, y)
   return (
-    (window.ARGUS_MAP_TILES || 'https://tile.openstreetmap.org/') +
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' +
     z +
     '/' +
-    x +
-    '/' +
     y +
-    '.png'
+    '/' +
+    x
   )
 }
 let fallbackMap = false
@@ -484,7 +483,7 @@ function paintTiles() {
       ? imageCredit()
       : aerial
         ? '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USDA · USGS The National Map</a>'
-        : '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>',
+        : '<a href="https://www.esri.com/en-us/legal/terms/data-attributions" target="_blank" rel="noopener">Esri · HERE · Garmin · © OpenStreetMap contributors</a>',
   )
   if (radarOn && frames.length) {
     wxVisible = []

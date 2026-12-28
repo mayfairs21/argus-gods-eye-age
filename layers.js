@@ -53,7 +53,24 @@ async function loadExtra(k) {
     if (el) el.textContent = 'err'
   }
 }
+const CONFLICT_KEYS = ['frontline', 'conflict', 'firms', 'milair', 'gdelt']
+let cb = $('#lyr-conflicts')
+if (cb) cb.onclick = async () => {
+  let on = !extraOn.conflicts
+  extraOn.conflicts = on
+  cb.setAttribute('aria-checked', on)
+  for (let k of CONFLICT_KEYS) extraOn[k] = on
+  if (on) {
+    let el = $('#cnt-conflicts')
+    if (el) el.textContent = '…'
+    await Promise.all(CONFLICT_KEYS.map(loadExtra))
+    let total = CONFLICT_KEYS.reduce((n, k) => n + AGE[k].length, 0)
+    if (el) el.textContent = num(total)
+  }
+  drawPoints()
+}
 for (let k of Object.keys(EXTRA)) {
+  if (CONFLICT_KEYS.includes(k)) continue
   let b = $('#lyr-' + k)
   if (!b) continue
   b.onclick = async () => {

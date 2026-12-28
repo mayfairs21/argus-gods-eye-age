@@ -234,3 +234,17 @@ $('#dailyBrief').onclick = () => {
     notice('Brief copied')
   }
 }
+// All map layers on/off (Tony 2026-12-28)
+let allOn = true
+$('#allLayers').onclick = async () => {
+  allOn = !allOn
+  $('#allLayers').setAttribute('aria-checked', allOn)
+  types.forEach((t) => (t.on = allOn))
+  $$('#geography .layer[role="switch"], #rain').forEach((b) => {
+    if (b.getAttribute('aria-checked') !== String(allOn)) b.click()
+  })
+  for (let k of Object.keys(EXTRA)) extraOn[k] = allOn
+  extraOn.conflicts = allOn
+  if (allOn) await Promise.all(Object.keys(EXTRA).filter((k) => EXTRA[k].file).map(loadExtra))
+  refresh()
+}

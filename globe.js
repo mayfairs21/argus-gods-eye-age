@@ -428,12 +428,14 @@ function drawPoints(fast = false) {
         ctx.stroke()
       }
   }
-  if (selected && selected.k !== 2) {
+  if (selected && selected.category !== 'satellite') {
     const [x, y, z] = proj(selected.lat, selected.lon)
     if (z > 0) add(x, y, selected, false, true)
   }
-  let order = [0, 1, 3, 4, 5, 6, 7],
-    active = order.filter((k) => types[k].on && byType[k]?.length)
+  let order = [0, 1, 3, 4, 5, 6, 7].filter(
+      (k) => k < types.length && k !== satIdx(),
+    ),
+    active = order.filter((k) => types[k]?.on && byType[k]?.length)
   let options = {}
   for (let k of active) {
     let list = byType[k],
@@ -470,7 +472,7 @@ function drawPoints(fast = false) {
   {
     let limit = clamp(Math.round(radius / 21), 7, 20)
     for (let pass = 0; pass < limit; pass++) {
-      for (let k of [0, 3, 4, 1, 5, 7, 6]) {
+      for (let k of [0, 3, 4, 1, 5, 7, 6].filter((k) => k < types.length)) {
         if (pins.length >= limit || !options[k]?.length) continue
         if (pass >= 2 && [3, 7, 5].includes(k) && active.length > 3) continue
         let winner = null,
@@ -525,11 +527,11 @@ function drawPoints(fast = false) {
       hit.push({ x, y, e })
     }
   }
-  if (!topicMode && types[2].on && sats.length) {
+  if (!topicMode && types[satIdx()]?.on && sats.length) {
     let orbs = [],
       picks = [],
       ss =
-        selected?.k === 2
+        selected?.category === 'satellite'
           ? [selected, ...sats.filter((e) => e !== selected)]
           : sats
     for (let i = 0; i < ss.length; i++) {
@@ -687,7 +689,7 @@ function drawPoints(fast = false) {
           '" data-id="' +
           esc(e.id) +
           '" class="pin ' +
-          (sat ? 'sat' : e.severity >= 6 || e.k === 4 ? 'alert' : '') +
+          (sat ? 'sat' : e.severity >= 6 || e.category === 'earthquake' ? 'alert' : '') +
           '" style="left:' +
           x +
           'px;top:' +

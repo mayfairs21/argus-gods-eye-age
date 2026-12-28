@@ -335,6 +335,7 @@ const panes = {
   space: 'Space weather',
   coast: 'Coast',
   brief: 'Bulletins',
+  tech: 'Tech',
   sources: 'Sources',
 }
 let hubTab = 'local',
@@ -788,6 +789,22 @@ function paintBulletins() {
   )
 }
 
+let techItems = null, techCat = ''
+function techPane() {
+  if (!techItems) {
+    fetch('data/tech.json').then(r => r.json()).then(d => { techItems = d; if (hubTab === 'tech') refreshPane() }).catch(() => { techItems = {items: []}; if (hubTab === 'tech') refreshPane() })
+    return '<p class="note">Loading tech news…</p>'
+  }
+  const cats = [...new Set(techItems.items.map(i => i.category))].sort()
+  const list = techItems.items.filter(i => !techCat || i.category === techCat)
+  return '<p class="note">' + list.length + ' stories · AI, space, science, energy, engineering, biotech, longevity, robotics, computing — sources as on moremoonshots.com/news, refreshed every 15 minutes.</p>' +
+    '<div class="bar"><select id="techCat" aria-label="Tech category"><option value="">All categories</option>' +
+    cats.map(c => '<option' + (c === techCat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
+    list.slice(0, 100).map(i =>
+      '<details class="bullet"><summary><span><small>' + esc(i.category + ' · ' + i.source) + (i.ts ? ' · ' + esc(both(i.ts, true)) : '') + '</small>' + esc(i.title) + '</span></summary><div class="bar">' + linkOut(i.url, 'Read at ' + i.source) + '</div></details>'
+    ).join('')
+}
+
 function sourcesPane() {
   return (
     '<div class="bar">' +
@@ -885,6 +902,7 @@ function refreshPane() {
       space: spacePane,
       coast: coastPane,
       brief: briefPane,
+      tech: techPane,
       sources: sourcesPane,
     }[hubTab](),
   )
@@ -908,12 +926,14 @@ function refreshPane() {
       e.currentTarget.textContent = 'Requested · 30s cooldown'
     }
   }
+  if (hubTab === 'tech' && $('#techCat'))
+    $('#techCat').onchange = (e) => { techCat = e.target.value; refreshPane() }
   if (hubTab === 'local') {
     $$('[data-local-id]').forEach(
       (b) =>
         (b.onclick = () => {
           const e = product('sumner').find((x) => x.id === b.dataset.localId)
-          e.k = 5
+          e.k = publicTypes.findIndex((t) => t.keys.includes(e.category))
           idmap.set(e.id, e)
           detail(e, () => openHub('local'))
         }),
@@ -925,7 +945,7 @@ function refreshPane() {
             .flatMap((k) => product(k) || [])
             .find((x) => x.id === b.dataset.gauge)
           if (e) {
-            e.k = 1
+            e.k = publicTypes.findIndex((t) => t.keys.includes(e.category))
             idmap.set(e.id, e)
             detail(e, () => openHub('local'))
           }
@@ -1003,7 +1023,10 @@ function drawTracks() {
   ctx.lineWidth = 2
   ctx.strokeStyle = '#f3c8ff'
   ctx.setLineDash([5, 4])
-  const tracks = byType[7]?.filter((e) => e.geom?.type === 'LineString') || []
+  const tracks =
+    byType[publicTypes.findIndex((t) => t.keys.includes('storm_track'))]?.filter(
+      (e) => e.geom?.type === 'LineString',
+    ) || []
   if (selected?.geom?.type === 'LineString' && !tracks.includes(selected))
     tracks.push(selected)
   for (const e of tracks) {

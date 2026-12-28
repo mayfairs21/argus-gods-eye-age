@@ -175,6 +175,7 @@ let types = [
   keys: keys.split(' '),
   on: i !== 6,
 }))
+const satIdx = () => types.findIndex((t) => t.keys.includes('satellite'))
 let events = [],
   cats = [],
   sats = [],
@@ -313,7 +314,7 @@ function item(e) {
 let idmap = new Map()
 function bindEvent(e) {
   e.k = types.findIndex((t) => t.keys.includes(e.category))
-  if (e.k < 0) e.k = 7
+  if (e.k < 0) e.k = types.length - 1
   e.q = [
     e.title,
     e.category,
@@ -420,13 +421,14 @@ function refresh(rebuild = true) {
   visible = []
   for (const e of pool)
     if (topicMode || e.ts <= now) {
+      if (counts[e.k] == null) continue
       counts[e.k]++
-      if (types[e.k].on) {
+      if (types[e.k]?.on) {
         byType[e.k].push(e)
         visible.push(e)
       }
     }
-  counts[2] = sats.length
+  if (satIdx() >= 0) counts[satIdx()] = sats.length
   if (rebuild || !$('#layers button'))
     set(
       '#layers',
@@ -439,7 +441,7 @@ function refresh(rebuild = true) {
               '" role="switch" aria-checked="' +
               t.on +
               '" title="' +
-              (i === 2 ? 'Satellites & ground-track footprints (CelesTrak NORAD TLEs)' : t.name) +
+              (i === satIdx() ? 'Satellites & ground-track footprints (CelesTrak NORAD TLEs)' : t.name) +
               '">' +
               svg(t.icon) +
               t.name +
@@ -542,7 +544,7 @@ $('#filters').onclick = () => {
   show(
     'Filter intel feed',
     '<p>Choose a layer to narrow the feed. Map layers and severity settings also apply to Highlights and Latest.</p>' +
-      [-1, 0, 1, 3, 4, 5, 6, 7]
+      [-1, ...types.keys()].filter((i) => i !== satIdx())
         .map(
           (i) =>
             '<button class="opt" data-fl="' +
@@ -575,7 +577,7 @@ function histogram() {
     bins = Array(n).fill(0),
     t = until - span * 3600
   for (let e of pool)
-    if (types[e.k].on)
+    if (types[e.k]?.on)
       bins[Math.min(n - 1, Math.floor(((e.ts - t) / (3600 * span)) * n))]++
   c.width = w * 2
   c.height = h * 2
@@ -632,7 +634,7 @@ function pause() {
 $('#play').onclick = () => {
   if (playing) return pause()
   if (portion >= 1) {
-    const first = pool.findLast((e) => types[e.k].on)
+    const first = pool.findLast((e) => types[e.k]?.on)
     portion = first
       ? clamp(1 - (until - first.ts) / (span * 3600) + 0.000001, 0, 0.994)
       : 0
@@ -1029,7 +1031,7 @@ const value = (v) =>
 function detail(e, back) {
   $('#tip').hidden = true
   const cam = e.category === 'camera',
-    sat = e.k === 2,
+    sat = e.category === 'satellite',
     src = cam ? 'Public camera' : sat ? 'Satellite' : 'Event details'
   if (sat) projectSat(e, now)
   const mapped = Number.isFinite(e.lat) && Number.isFinite(e.lon)
@@ -1176,7 +1178,7 @@ function detail(e, back) {
       if (e.feed && !liveMode) changeMode(true)
       if (!e.feed && !sat && !cam && liveMode) changeMode(false)
       if (sat) {
-        types[2].on = true
+        if (types[satIdx()]) types[satIdx()].on = true
         refresh()
       }
       fly(

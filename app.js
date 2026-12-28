@@ -257,6 +257,7 @@ function loc(e) {
       : e.props.area.slice(0, 81) + '…'
   }
   return (
+    e.place ||
     e.city ||
     e.props?.aoi ||
     (e.category === 'vessel' ? '' : country(e)) ||
@@ -1039,7 +1040,7 @@ function detail(e, back) {
       row('Orbital period', (TAU / e.rec.no).toFixed(1) + ' min') +
       row('Computed for', both(now, true))
     : cam
-      ? row('Operator', e.operator) + row('Area', e.city + ' · ' + country(e))
+      ? row('Operator', e.operator) + row('Area', e.place || e.city + ' · ' + country(e))
       : row('Source', e.props?.source_name || pretty(e.source)) +
         (e.ts
           ? row(
@@ -1467,7 +1468,7 @@ function catalog(mode, near, initial = {}) {
                 '<button data-id="' +
                 esc(e.id) +
                 '"><img referrerpolicy="no-referrer" alt="Image unavailable"><span>' +
-                esc(e.city + ' · ' + e.name) +
+                esc((e.place || e.city) + ' · ' + e.name) +
                 '</span></button>',
             )
             .join('') +

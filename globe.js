@@ -1044,6 +1044,7 @@ async function init() {
       ...e,
       id: 'cam-' + e.id,
       title: e.name,
+      place: e.city + ', ' + ({ CALTRANS: 'CA', NYCDOT: 'NY', TFL_JAMCAMS: 'UK', FINTRAFFIC: 'Finland' }[e.source_id] || e.country),
       category: 'camera',
       source: e.source_id,
       k: 8,

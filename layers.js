@@ -112,7 +112,7 @@ window.drawExtraLayers = (ctx, proj, on, hit) => {
       ctx.beginPath()
       ctx.arc(x, y, cfg.rad, 0, TAU)
       ctx.fill()
-      if (AGE[k].length < 20000) hit.push({ x, y, e })
+      hit.push({ x, y, e })
     }
   }
 }

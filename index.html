@@ -6,9 +6,9 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>ARGUS 6.5 · Global Intelligence</title>
+    <title>Omniscope 7.1 · Global Intelligence</title>
     <meta name="theme-color" content="#060b13" />
-    <link rel="icon" href="assets/argus.svg" />
+    <link rel="icon" href="assets/OmniscopeLogo.webp" />
     <link rel="stylesheet" href="style.css" />
     <link rel="preload" as="image" href="assets/earth-night.jpg" />
     <script defer src="assets/fflate.js"></script>
@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="age4.css" /><link rel="stylesheet" href="time.css" /><link rel="stylesheet" href="analysis.css" />
     <script defer src="vendor/supercluster.js"></script>
     <script defer src="snapshot.js"></script>
-    <script defer src="routing.js"></script>
+    <script defer src="routing.js"></script><script defer src="health.js"></script>
     <script defer src="app.js"></script>
     <script defer src="cartography.js"></script>
     <script defer src="feeds.js"></script>
@@ -29,25 +29,25 @@
     <script defer src="systems.js"></script>
     <script defer src="time.js"></script><script defer src="vendor/turf.js"></script><script defer src="patterns.js"></script><script defer src="analysis.js"></script><script defer src="globe.js"></script>
     <script defer src="layers.js"></script>
-  <link rel="stylesheet" href="six.css"/><script defer src="six.js"></script><script defer src="studio.js"></script></head>
+  <link rel="stylesheet" href="six.css"/><script defer src="six.js"></script><script defer src="monitor.js"></script><script defer src="streams.js"></script><link rel="stylesheet" href="omniscope.css"><script defer src="reports.js"></script><link rel="stylesheet" href="layers68.css"><script defer src="facilities.js"></script><script defer src="layerPanel.js"></script></head>
   <body>
     <header id="top">
-      <button id="home" aria-label="Argus home">
-        <img src="assets/argus.svg" alt="" />ARGUS <small>AGE 6.5</small>
+      <button id="home" aria-label="Omniscope home">
+        <span class="omniSeal"><img src="assets/OmniscopeLogo.webp" alt=""></span><span class="brand67">OMNI<b>SCOPE</b></span><small>7.1</small>
       </button>
       <nav id="nav">
         <button class="selected" data-screen="globe">
           <i data-i="Earth"></i>Globe</button
-        ><button data-screen="topics">
+        ><button data-screen="area" id="areaHub" title="Area Intelligence Report">Area report</button><button data-screen="topics">
           <i data-i="Activity"></i>Intelligence</button
         ><button data-screen="cams"><i data-i="Video"></i>Cameras</button
         ><button data-screen="feeds" id="feedHub">
           <i data-i="Radio"></i>Live feeds
         </button>
         <button data-screen="history" id="timeHub"><i data-i="History"></i>History</button>
-      <button data-screen="foresight" id="future6">Foresight</button><button data-screen="studio" id="film6">Stories</button></nav>
-      <button id="search" title="Search ARGUS (/)">
-        <i data-i="Search"></i><span>Search ARGUS</span><kbd>/</kbd>
+      <button data-screen="foresight" id="future6">Foresight</button><button data-screen="recovery" id="resHub">Recovery</button><button data-screen="plan" id="planHub">Planning</button><button data-screen="crimeForecast" id="crimeHub">Crime outlook</button></nav>
+      <button id="search" title="Search Omniscope (/)">
+        <i data-i="Search"></i><span>Search Omniscope</span><kbd>/</kbd>
       </button>
       <div id="utc" title="Coordinated Universal Time and Gallatin, Tennessee">
         <div><span>World</span><b id="clock"></b> UTC</div>
@@ -104,14 +104,17 @@
           </button>
         </div>
         <div id="scrollLayers">
-          <div class="enter6"><button data-screen="foresight"><i data-i="Activity"></i>Foresight</button><button data-screen="studio"><i data-i="Play"></i>Stories</button></div><div id="labButtons"><button data-screen="history"><i data-i="History"></i>History</button><button data-screen="analysis"><i data-i="Activity"></i>Analysis<span id="matches5" hidden></span></button></div><button id="clearArea" hidden></button>
+          <div class="enter6"><button data-screen="foresight"><i data-i="Activity"></i>Foresight</button><button data-screen="crimeForecast"><i data-i="ShieldAlert"></i>Crime outlook</button></div><button class="layer" data-screen="area" id="areaSide"><i data-i="Crosshair"></i>Area Intelligence Report<small>7.1</small></button><button class="layer" data-screen="plan" id="planSide"><i data-i="ChartSpline"></i>Engineering &amp; business<small>7.1</small></button><button class="layer" data-screen="recovery" id="resSide"><i data-i="Map"></i>Disaster recovery<small>7.1</small></button><button class="layer" id="streamsHub"><i data-i="Radio"></i>Data streams<small>Browse</small></button><div id="labButtons"><button data-screen="history"><i data-i="History"></i>History</button><button data-screen="analysis"><i data-i="Activity"></i>Analysis<span id="matches5" hidden></span></button></div><button id="clearArea" hidden></button>
           <div id="visuals">
           <div class="eyebrow">Visualization</div>
           <div class="vgroup"><button id="groups">Clusters</button><button id="dots">Points</button><button id="density">Density</button></div>
           <button class="layer" id="wind" role="switch" aria-checked="false" style="--c:#64e8dc"><i data-i="Waves"></i>Wind field<small>GFS · 10 m</small><span class="toggle"></span></button>
           <div id="windKey" hidden></div>
           </div>
-          <div class="rows" id="layers"></div>
+          <div class="rows" id="layers" hidden></div>
+          <div id="layerFinder"><input type="search" id="filterLayers" placeholder="Find a layer" aria-label="Find a map layer"><button id="foldGroups">Fold</button></div>
+          <div id="dcControls" hidden><button class="layer" role="switch" aria-checked="false" id="dcToggle" style="--c:#78eed0"><i data-i="Database"></i>Data centers<small id="dcCount"></small><span class="toggle"></span></button><div id="dcFilters" hidden></div></div>
+          <button class="layer" id="dcBrowse" style="--c:#78eed0"><i data-i="List"></i>Data center directory<small>Browse</small></button>
           <button
             class="layer"
             style="--c: #49e1c1"
@@ -203,7 +206,11 @@
           <button class="layer" style="--c: #fb7185" id="lyr-firms" role="switch" aria-checked="false" title="NASA FIRMS detections, including non-fire heat">
             <i data-i="Flame"></i>Thermal detections<small id="cnt-firms"></small><span class="toggle"></span>
           </button>
-          <button class="layer" style="--c: #a3e635" id="lyr-disease" role="switch" aria-checked="false" title="Disease outbreaks (WHO, CDC, ECDC, PAHO)">
+          <button class="layer" id="serviceHub"><i data-i="Radio"></i>Outage monitor<small>Browse</small></button>
+          <button class="layer" style="--c:#5fddfc" id="lyr-internet" role="switch" aria-checked="false"><i data-i="Globe"></i>Internet disruptions<small id="cnt-internet"></small><span class="toggle"></span></button>
+          <button class="layer" style="--c:#ffad79" id="lyr-phone" role="switch" aria-checked="false"><i data-i="Radio"></i>Phone disruptions<small id="cnt-phone"></small><span class="toggle"></span></button>
+          <button class="layer" id="healthHub"><i data-i="HeartPulse"></i>Health bulletins<small>Browse</small></button>
+          <button class="layer" style="--c: #a3e635" id="lyr-disease" role="switch" aria-checked="false" title="Bulletin area centers only. Open Health bulletins to see all reports.">
             <i data-i="HeartPulse"></i>Disease &amp; outbreaks<small id="cnt-disease"></small><span class="toggle"></span>
           </button>
           <button class="layer" style="--c: #7CFC00" id="issPasses" title="ISS passes over Gallatin, TN">
@@ -250,7 +257,7 @@
       <button class="panel raise" id="openRight" hidden title="Open feed">
         <i data-i="Activity"></i><span>Intel feed</span>
       </button>
-      <div id="drawTools" class="panel" hidden><span id="pointCount"></span><button id="undoArea">Undo</button><button id="endArea">Save area</button><button id="cancelArea">Cancel</button></div>
+      <div id="drawTools" class="panel" hidden><span id="pointCount"></span><button id="undoArea">Undo</button><button id="reportDraft">Area report</button><button id="endArea">Save area</button><button id="cancelArea">Cancel</button></div>
       <div id="replayTools" class="panel" hidden>
         <button id="graph5" hidden>Evidence</button><button data-screen="history" id="histEdit">Edit window</button>
         <button id="rewind" title="Step back one hour">−1h</button>
@@ -359,7 +366,7 @@
       </div>
       <button id="mapNotice" hidden title="Retry map tiles"></button>
       <button hidden id="auroraKey" data-screen="space"></button>
-      <div id="loader">Opening ARGUS…</div>
+      <div id="loader"><span class="omniSeal"><img src="assets/OmniscopeLogo.webp" alt=""></span>Opening Omniscope…</div>
       <section id="timeline" class="panel">
         <div id="topicBar"></div>
         <div id="transport">

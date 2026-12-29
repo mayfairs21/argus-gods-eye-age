@@ -150,10 +150,13 @@ function normalize(k, d, geo, t = instant()) {
         Math.min(10, Math.max(1, Math.round((p.mag || 0) * 1.45))),
         p.url,
         {
-          magnitude: p.mag,
+          magnitude: p.mag, magnitude_type:p.magType, source_id:f.id,
+          network:p.net, felt:p.felt, significance:p.sig, pager_alert:p.alert,
+          max_intensity:p.mmi, reported_intensity:p.cdi, stations:p.nst, gap_degrees:p.gap,
+          tsunami_flag:p.tsunami,
           depth_km: f.geometry?.coordinates[2],
           review: p.status,
-          updated: new Date(p.updated).toISOString(),
+          updated: Number.isFinite(p.updated)?new Date(p.updated).toISOString():null,
         },
       )
     }
@@ -195,6 +198,7 @@ function normalize(k, d, geo, t = instant()) {
             g.magnitudeValue != null
               ? g.magnitudeValue + ' ' + g.magnitudeUnit
               : null,
+          description:e.description,first_seen:e.geometry[0]?.date,
           provider: e.sources.map((x) => x.id).join(', '),
           time_basis: 'Latest reported position',
           track_positions: history.length || null,
@@ -258,7 +262,8 @@ function normalize(k, d, geo, t = instant()) {
           location,
           zone_codes: p.geocode?.UGC?.join(', '),
           issuer: p.senderName,
-          official_severity: p.severity,
+          official_severity: p.severity, urgency:p.urgency, certainty:p.certainty, headline:p.headline,
+          effective:p.effective,onset:p.onset,ends:p.ends,message_type:p.messageType,response:p.response,
           expires: p.expires,
           instructions: p.instruction,
           description: p.description,
@@ -290,9 +295,13 @@ function normalize(k, d, geo, t = instant()) {
         'https://www.nifc.gov/fire-information/maps',
         {
           incident: p.UniqueFireIdentifier,
-          acres: p.IncidentSize,
+          acres: p.IncidentSize ?? p.IncidentAcres ?? p.DailyAcres, discovery_acres:p.DiscoveryAcres,
+          cause:p.FireCause, cause_detail:p.FireCauseGeneral, county:p.POOCounty, state:p.POOState,
+          agency:p.POOProtectingAgency, personnel:p.TotalIncidentPersonnel,
+          behavior:p.FireBehaviorGeneral, narrative:p.IncidentShortDescription, incident_type:p.IncidentTypeCategory,
+          contained_at:p.ContainmentDateTime, controlled_at:p.ControlDateTime, extinguished_at:p.FireOutDateTime,
           containment_percent: p.PercentContained,
-          time_basis: 'Incident record update',
+          time_basis: p.ModifiedOnDateTime_dt?'Incident record update':'Discovery time',
           discovered: p.FireDiscoveryDateTime
             ? new Date(p.FireDiscoveryDateTime).toISOString()
             : null,
@@ -316,7 +325,7 @@ function normalize(k, d, geo, t = instant()) {
         'https://waterdata.usgs.gov/monitoring-location/' +
           id.replace('USGS-', '') +
           '/',
-        { station: id, status: p.approval_status, qualifiers: p.qualifier },
+        { station: id, reading:p.value, unit:p.unit_of_measure, status: p.approval_status, qualifiers: p.qualifier },
       )
     }
   if (k === 'obs1' || k === 'airport') {

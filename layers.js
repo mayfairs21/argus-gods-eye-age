@@ -18,6 +18,8 @@ const EXTRA = {
   firms: { color: '#fb7185', rad: 2.2, file: 'firms' },
   milair: { color: '#93c5fd', rad: 2.6, file: 'milair' },
 
+  internet: {color:'#5fddfc',rad:4,service:true},
+  phone: {color:'#ffad79',rad:5,service:true},
   disease: { color: '#a3e635', rad: 4, file: 'disease' },
 }
 for (let k of Object.keys(EXTRA)) AGE[k] = AGE[k] || []
@@ -34,7 +36,7 @@ async function loadReports(){
       for(const row of d.events){
         if(seen.has(row.id))continue
         seen.add(row.id)
-        const e=bindEvent({...row,ts:row.ts||d.generated})
+        const e=bindEvent({...row,ts:row.ts||d.generated,snapshotTime:!row.ts})
         e.extra='snapshot-'+e.category
         groups[e.category]?.push(e)
         if(seen.size%600===0)await new Promise(resolve=>setTimeout(resolve,0))
@@ -44,7 +46,7 @@ async function loadReports(){
     for(const k in groups){
       AGE[k]=groups[k]
       const el=$('#cnt-'+k)
-      el.textContent=failures===2?'err':num(groups[k].length)+(failures?'*':'')
+      el.textContent=failures===2?'err':(k==='international_military'?num(groups[k].filter(e=>Number.isFinite(e.lat)).length)+' / ':'')+num(groups[k].length)+(failures?'*':'')
       el.title=failures?'Incomplete snapshot. Toggle to retry.':'Snapshot · '+ROUTE.labels[k]
     }
     if(failures)routedLoad=null
@@ -52,6 +54,7 @@ async function loadReports(){
   return routedLoad
 }
 async function loadExtra(k) {
+  if(EXTRA[k].service)return MONITOR.load()
   if(EXTRA[k].routed)return loadReports()
   let cfg = EXTRA[k]
   if (!cfg.file || AGE[k].length) return
@@ -69,20 +72,21 @@ async function loadExtra(k) {
             lat: e[0],
             lon: e[1],
             k: 7,
-            props: {},
+            props: {},snapshotTime:true,overlay:k,
             severity: 3,
             ts: d.generated || now,
           }
         : {
       ...e,
       k: 7,
-      props: e.props || {},
+      props: e.props || {},snapshotTime:!e.ts,overlay:k,
       severity: e.severity ?? 3,
             ts: e.ts || d.generated || now,
           },
     )
+    if(k==='disease')for(const e of AGE[k]){HEALTH.apply(e);e.monitorLayer=k}
     AGE[k].forEach((e) => idmap.set(e.id, e))
-    if (el) el.textContent = num(d.count ?? AGE[k].length)
+    if (el) el.textContent = k==='disease'?AGE[k].filter(e=>Number.isFinite(e.lat)).length+'/'+AGE[k].length:num(d.count ?? AGE[k].length)
   } catch {
     if (el) el.textContent = 'err'
   }
@@ -122,13 +126,15 @@ window.drawExtraLayers = (ctx, proj, on, hit) => {
           ctx.stroke()
         }
       }
+      if(cfg.service&&(!MONITOR.active(e)||e.snapshot==="Unavailable"))continue
       if (!Number.isFinite(e.lat) || !Number.isFinite(e.lon)) continue
       let [x, y, z] = proj(e.lat, e.lon)
       if (z < 0.035 || !on(x, y)) continue
       ctx.fillStyle = cfg.color + 'd9'
       ctx.beginPath()
       ctx.arc(x, y, cfg.rad, 0, TAU)
-      ctx.fill()
+      if(k==='disease'||cfg.service||e.props?.geo_basis?.startsWith('Event wording')){ctx.strokeStyle=cfg.color;ctx.lineWidth=1.8;ctx.stroke()}
+      else ctx.fill()
       hit.push({ x, y, e })
     }
   }
@@ -217,7 +223,7 @@ $('#dailyBrief').onclick = () => {
     ' (' +
     e.category + ') · ' + e.source + (e.related>1 ? ' · '+e.related+' reports' : '') + (e.url ? '\n   '+e.url : '')
   let text =
-    'ARGUS GODS EYE (AGE) — DAILY BRIEF\n' +
+    'OMNISCOPE — DAILY BRIEF\n' +
     (liveMode?'LIVE':'ARCHIVE') + ' · ' + new Date((cutoff+86400)*1000).toLocaleString('en-US', { timeZone: 'America/Chicago' }) +
     ' CT\n\nTOP GLOBAL\n' +
     global.map(line).join('\n') +
@@ -230,7 +236,7 @@ $('#dailyBrief').onclick = () => {
         outages.length +
         ' counties)'
       : '') +
-    '\n\nSeverity is AGE scoring. https://argus-redesigned.pages.dev'
+    '\n\nSeverity is Omniscope display priority.'
   show(
     'Daily brief',
     '<textarea id="briefText" rows="22" style="width:100%">' +
@@ -250,10 +256,9 @@ $('#allLayers').onclick = async () => {
   $('#allLayers').setAttribute('aria-checked', allOn)
   types.forEach((t) => (t.on = allOn))
   if(HIST.active){refresh();return}
-  $$('#geography .layer[role="switch"]').forEach((b) => {
+  $$('#geography .layer[role="switch"]:not([data-layer])').forEach((b) => {
+    if (['rain','wind'].includes(b.id)&&allOn)return
     if (b.getAttribute('aria-checked') !== String(allOn)) b.click()
   })
-  for (let k of Object.keys(EXTRA)) extraOn[k] = allOn
-  if (allOn) await Promise.all(Object.keys(EXTRA).filter((k) => EXTRA[k].file || EXTRA[k].routed).map(loadExtra))
   refresh()
 }

@@ -111,7 +111,7 @@ archiveTopic(
 const routedKeys=Object.keys(ROUTE.labels)
 const routedIcons=['Crosshair','ShieldAlert','Flag','Search']
 for(const [i,k] of routedKeys.entries()){
-  const note='Automated topic classification from available text and actor evidence. Inspect the original source. Places may reflect a mention rather than the event location.'
+  const note=k==='international_military'?'Event locations and labeled approximate areas only. Unsupported reports stay searchable without markers.':'Automated topic classification from available text and actor evidence. Inspect the original source. Places may reflect a mention rather than the event location.'
   archiveTopic('arch-'+k,ROUTE.labels[k],routedIcons[i],k,note)
   registerTopic('snapshot-'+k,ROUTE.labels[k]+' · map sources',routedIcons[i],note,async()=>{
     await loadReports()
@@ -148,7 +148,7 @@ archiveTopic(
   'Face matches',
   'ScanLine',
   'face_match biometric_match',
-  'The export contains no verified face matches. The separate FBI collection contains public notices. AGE does not run facial recognition.',
+  'The export contains no verified face matches. The separate FBI collection contains public notices. Omniscope does not run facial recognition.',
 )
 archiveTopic('dispatch', 'Emergency dispatch', 'Bell', 'emergency_dispatch')
 archiveTopic('transit', 'Trains & buses', 'TrainFront', 'amtrak_train wego_bus')
@@ -216,7 +216,7 @@ const arcRows = (d) => {
   if (!Array.isArray(d?.features)) throw Error('Unexpected data format')
   return d.features
 }
-function topicAttribution(e) {
+function topicAttribution(e, noteOnly=false) {
   const t = topics[e.extra]
   let note = t?.snapshot || (t
     ? t.kind === 'Reference'
@@ -253,10 +253,10 @@ function topicAttribution(e) {
     '<p class="note">' +
     esc(note) +
     '</p>' +
-    linkOut(
+    (noteOnly?'':linkOut(
       href,
       e.category === 'tn_tdot_event' ? 'Check SmartWay' : 'Open source',
-    )
+    ))
   )
 }
 let referenceData
@@ -535,7 +535,7 @@ registerTopic(
         [p.descript, p.magnitude, p.units].filter(Boolean).join(' '),
         'NWS local storm reports',
         p.lsr_validtime / 1000,
-        { remarks: p.remarks, office: p.wfo, state: p.state },
+        { remarks: p.remarks, office: p.wfo, state: p.state, magnitude:p.magnitude,unit:p.units,typetext:p.descript },
         g.coordinates[1],
         g.coordinates[0],
         p.loc_desc + ', ' + p.state,
@@ -573,7 +573,8 @@ for (const [key, title, path] of [
       const calls = new Map()
       for (const { attributes: p } of arcRows(d)) {
         const id = p.event_number || p.CallReceivedTime + '-' + p.ObjectId
-        if (!calls.has(id))
+        if (calls.has(id))calls.get(id).props.dispatch_entries++
+        else
           calls.set(
             id,
             newRecord(
@@ -585,6 +586,7 @@ for (const [key, title, path] of [
               title,
               (p.CallReceivedTime || p.DispatchDateTime) / 1000,
               {
+                dispatch_entries:1, received:p.CallReceivedTime, dispatched:p.DispatchDateTime,
                 type: p.IncidentTypeCode || p.incident_type_id,
                 area: p.CityName || p.PostalCode,
               },
@@ -622,6 +624,7 @@ registerTopic(
           'NOAA National Water Prediction Service',
           Date.parse(p.validTime) / 1000,
           {
+            reading:p.primary,unit:f.primaryUnits,
             issued: f.issuedTime,
             valid: p.validTime,
             gauge: 'OHHT1',
@@ -833,9 +836,9 @@ function openTopicMap(key, list, back, focus = null) {
   refresh()
   feedMode('new')
   const target = focus
-    ? [focus.lat, focus.lon, 9]
+    ? [focus.lat, focus.lon, REPORTS.broad(focus)?REPORTS.areaZoom(focus):9]
     : list.length === 1
-      ? [point.lat, point.lon, 10]
+      ? [point.lat, point.lon, REPORTS.broad(point)?REPORTS.areaZoom(point):10]
       : t.center || [point.lat, point.lon, 1.08]
   fly(...target, t.title, focus)
 }
@@ -930,9 +933,9 @@ function intelligence() {
       esc(t.kind) +
       '">' +
       svg(t.icon) +
-      '<span>' +
+      '<span><span class="topicTitle67">' +
       esc(t.title) +
-      '<small>' +
+      '</span><small>' +
       subtitle +
       '</small></span></button>'
     )
@@ -958,7 +961,7 @@ function intelligence() {
       .join('') +
     '</tbody></table></details>'
   show(
-    'Data layers',
+    'Intelligence · Data layers',
     '<div class="bar">' +
       btn('currentCatalog', 'List', 'Current map catalog') +
       btn(
@@ -1005,11 +1008,11 @@ function intelligence() {
   $('#originalType').onchange = (e) => {
     if (e.target.value) browse(e.target.value)
   }
-  $$('[data-topic]').forEach((b) => (b.onclick = () => browse(b.dataset.topic)))
+  $$('[data-topic]').forEach((b) => (b.onclick = () => topics[b.dataset.topic].open68 ? topics[b.dataset.topic].open68() : browse(b.dataset.topic)))
   $('#findTopics').oninput = (e) => {
     const q = e.target.value.trim().toLowerCase()
     for (const b of $$('[data-topic]'))
-      b.hidden = !(b.textContent + ' ' + topics[b.dataset.topic].description)
+      b.hidden = !((b.closest?.('section')?.querySelector('h3,h4,h2,.eyebrow')?.textContent||'')+' '+b.textContent + ' ' + topics[b.dataset.topic].description)
         .toLowerCase()
         .includes(q)
     for (const s of $$('#topicGroups section'))

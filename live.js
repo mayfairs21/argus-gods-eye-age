@@ -5,10 +5,10 @@ const archiveTypes = types,
     ['Satellites & Footprints', 'Satellite', '#bb95ff', 'satellite'],
     ['Fire reports', 'Flame', '#ff984e', 'prescribed_fire fire_report'],
     [
-      'Storms & nature',
+      'Natural hazards',
       'Mountain',
       '#d998ff',
-      'natural_event sea_ice volcano storm_track earthquake weather_alert',
+      'natural_event sea_ice volcano',
     ],
     [
       'Waterways',
@@ -16,6 +16,9 @@ const archiveTypes = types,
       '#2ee6bf',
       'river_usgswater river_temp river_waterp river_discharge marine_alert',
     ],
+    ['Earthquakes','Activity','#ff5b78','earthquake'],
+    ['Storm tracks','CloudLightning','#ccacff','storm_track'],
+    ['Weather alerts','TriangleAlert','#ffbd68','weather_alert'],
   ].map(([name, icon, c, keys]) => ({
     name,
     icon,
@@ -56,34 +59,11 @@ const linkOut = (url, label) =>
       svg('ExternalLink') +
       '</a>'
     : ''
-function feedAttribution(e) {
-  const s = state[e.feed]
-  return (
-    '<div class="publicNote">' +
-    linkOut(e.url, 'Source record') +
-    '<span>' +
-    (!enabled(e.feed)
-      ? 'Source paused'
-      : !e.fetched
-        ? 'Saved record'
-        : (s?.failed ? 'Last received ' : 'Fetched ') + both(e.fetched, true)) +
-    '</span></div>' +
-    (e.props?.location
-      ? '<p class="note">' + esc(e.props.location) + '</p>'
-      : '') +
-    (e.props?.area
-      ? '<p>' +
-        esc(e.props.area) +
-        '</p>' +
-        row('Expires', both(stampUTC(e.props.expires), true))
-      : '') +
-    (e.props?.instructions ? '<p>' + esc(e.props.instructions) + '</p>' : '')
-  )
-}
 function savePublicItems() {
   write(
     'savedPublic',
-    [...saved].map((id) => idmap.get(id)).filter((e) => e?.historical || e?.feed || e?.extra),
+    [...saved].map((id) => idmap.get(id)).filter((e) => e?.historical || e?.feed || e?.extra || e?.monitorLayer || e?.overlay || e?.category==='power_outage')
+      .map(({geom,q,...item})=>item),
   )
 }
 const activeGroups = new Set(['map', 'local', 'space', 'brief', 'coast'])
@@ -250,7 +230,7 @@ function startPublicFeeds() {
   ready = true
   for (const e of read('savedPublic', [])){
     if(!e||!saved.has(e.id))continue
-    if(e.historical||e.feed)idmap.set(e.id,e)
+    if(e.historical||e.feed||e.monitorLayer||e.overlay||e.category==='power_outage')idmap.set(e.id,e)
     else if(e.extra==='conflicts'){
       ROUTE.apply(e)
       e.extra='latest-'+e.category
@@ -344,6 +324,7 @@ function drawAurora(fast) {
 const panes = {
   local: 'Gallatin',
   space: 'Space weather',
+  streams: 'Data streams',
   coast: 'Coast',
   brief: 'Bulletins',
   tech: 'Tech',
@@ -358,9 +339,10 @@ let hubTab = 'local',
   stationId = read('tidalStation', '8518750'),
   lastSea = null
 function openHub(tab = 'local') {
+  if(tab==='streams')return STREAMS.open()
   hubTab = tab
   show(
-    'ARGUS  /  Live feeds',
+    'Omniscope  /  Live feeds',
     '<div id="hubTabs">' +
       Object.entries(panes)
         .map(
@@ -664,7 +646,7 @@ function coastURL(id) {
   return (
     'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=recent&station=' +
     encodeURIComponent(id) +
-    '&product=water_level&datum=MLLW&time_zone=gmt&units=english&format=json&application=ARGUS'
+    '&product=water_level&datum=MLLW&time_zone=gmt&units=english&format=json&application=Omniscope'
   )
 }
 async function seaLevel() {
@@ -812,7 +794,7 @@ function newsPane(tab, label, blurb) {
   }
   const cats = [...new Set(st.data.items.map(i => i.category))].sort()
   const list = st.data.items.filter(i => !st.cat || i.category === st.cat)
-  return '<p class="note">' + list.length + ' stories · ' + blurb + ' · ' + (st.data.generated ? 'Snapshot ' + both(st.data.generated,true) : 'Snapshot unavailable') + '</p>' +
+  return '<p class="note">' + list.length + ' reports · ' + blurb + ' · ' + (st.data.generated ? 'Snapshot ' + both(st.data.generated,true) : 'Snapshot unavailable') + '</p>' +
     '<div class="bar"><select id="newsCat" aria-label="' + label + ' category"><option value="">All categories</option>' +
     cats.map(c => '<option' + (c === st.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
     list.map(i =>
@@ -830,7 +812,7 @@ function sourcesPane() {
     btn('syncNow', 'RefreshCw', 'Refresh feeds') +
     btn('snapshotCollectors', 'Database', 'Archive collectors') +
     btn('showArchive', 'History', liveMode ? 'Open archive' : 'Open live map') +
-    '</div><p class="note">The map and panels refresh while ARGUS is visible. Times below show retrieval, not observation. Counts include reports outside the selected window. Empty results can be valid. Pausing a source removes it from live views. Saved items remain.</p><div id="sourceList"></div>' +
+    '</div><p class="note">The map and panels refresh while Omniscope is visible. Times below show retrieval, not observation. Counts include reports outside the selected window. Empty results can be valid. Pausing a source removes it from live views. Saved items remain.</p><div id="sourceList"></div>' +
     smallHeading('On-demand imagery and stations') +
     '<p>Choose a 2D basemap for yesterday’s global VIIRS or Aqua images, GOES East or West GeoColor, or East infrared. GOES requests run two hours behind with ten-minute steps. Gaps and late tiles are possible. Use Coast for NOAA station observations.</p>' +
     '<div class="bar">' +
@@ -838,8 +820,8 @@ function sourcesPane() {
       .map((k) => mapAction(k, 'Satellite', imagery[k][2]))
       .join('') +
     '</div>' +
-    '<p>Map pins show reported positions or identified county or NWS zone reference points. Unlocated alerts stay in the list. Counts are source records, so two agencies may describe one incident. ARGUS assigns display priority, not official severity. Source fields preserve agency classifications.</p>' +
-    '<p>New feeds use public U.S. agency data. NASA EONET and interagency reports can reference other providers. Their linked material may carry separate terms. Prior map and radar services retain their own terms. No agency endorses ARGUS.</p>'
+    '<p>Map pins show reported positions or identified county or NWS zone reference points. Unlocated alerts stay in the list. Counts are source records, so two agencies may describe one incident. Omniscope assigns display priority, not official severity. Source fields preserve agency classifications.</p>' +
+    '<p>New feeds use public U.S. agency data. NASA EONET and interagency reports can reference other providers. Their linked material may carry separate terms. Prior map and radar services retain their own terms. No agency endorses Omniscope.</p>'
   )
 }
 function paintSources() {

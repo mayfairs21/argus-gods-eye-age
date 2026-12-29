@@ -439,7 +439,7 @@ function drawPoints(fast = false) {
     const [x, y, z] = proj(selected.lat, selected.lon)
     if (z > 0) add(x, y, selected, false, true)
   }
-  let order = [0, 1, 2, 3, 4, 5, 6, 7].filter(
+  let order = types.map((_,i)=>i).filter(
       (k) => k < types.length && k !== satIdx(),
     ),
     active = order.filter((k) => types[k]?.on && byType[k]?.length)
@@ -557,7 +557,7 @@ function drawPoints(fast = false) {
         ((flat || zoom > 1.5 || (dist > 1.046 && dist < 1.3)) && e.alt < 2500)
       )
         orbs.push({ x, y, e })
-      // Original ARGUS satellite view: every satellite as a colored
+      // Original Omniscope satellite view: every satellite as a colored
       // cross at compressed altitude + faint ground-track footprint.
       let col =
         {
@@ -691,6 +691,7 @@ function drawPoints(fast = false) {
     }
     ctx.shadowBlur = 0
   }
+  if(!HIST.active)window.DC68?.draw(ctx,proj,on,hit)
   $('#markers').classList.toggle('quiet', !prefs.glow)
   set(
     '#markers',
@@ -739,7 +740,7 @@ function fly(a, b, z = 1, name = 'Global view', e = null) {
   draw()
 }
 function zoomBy(f, x = cx, y = cy) {
-  if (flat || zoom * f >= 2.2) {
+  if (flat || zoom * f >= enterGlobeScale) {
     mapZoom(f, x, y)
   } else {
     let target = inverse(x, y)
@@ -839,7 +840,7 @@ function hover(x, y, e) {
   let tip = $('#tip')
   tip.hidden = !e
   if (!e) return
-  tip.textContent = e.groupInfo ? e.title : headline(e)
+  tip.textContent = e.dcRows || e.groupInfo ? e.title : headline(e)
   tip.style.left = clamp(x + 16, 4, innerWidth - tip.offsetWidth - 6) + 'px'
   tip.style.top = clamp(y + 14, 5, innerHeight - tip.offsetHeight - 6) + 'px'
 }
@@ -866,9 +867,14 @@ earth.onpointermove = (e) => {
   }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   if (pointers.size === 2) {
-    let f = dist() / start.d
-    if (start.flat || start.z * f >= 2.2) {
-      mapMode(true)
+    const f = Math.max(.00001,dist() / start.d)
+    const scale = (start.flat ? globeScale(start.level,start.lat) : start.z)*f
+    const returning = start.flat && f<1 && (scale<=(flat?leaveMapScale:enterGlobeScale) || start.level+Math.log2(f)<=1)
+    if(returning){
+      returnToGlobe(scale,start.lat,start.lon)
+      zoom=clamp(scale,.65,enterGlobeScale)
+    }else if (start.flat || scale >= (flat?leaveMapScale:enterGlobeScale)) {
+      if(!flat)mapMode(true)
       let next = clamp(
         (start.flat
           ? start.level
@@ -892,8 +898,8 @@ earth.onpointermove = (e) => {
         next,
       )
     } else {
-      mapMode(false)
-      zoom = clamp(start.z * f, 0.65, 2.2)
+      if(flat)returnToGlobe(scale,start.lat,start.lon)
+      zoom = clamp(start.z * f, 0.65, enterGlobeScale)
     }
     rotating = true
   } else {
@@ -932,7 +938,7 @@ earth.onpointerup = earth.onpointercancel = (e) => {
   else {
     if (e.type==="pointercancel" || MON.takePoint(e.offsetX,e.offsetY)) return
     let p = closest(e.offsetX, e.offsetY)
-    if (p) p.groupInfo ? AGE4.inspect(p) : detail(p)
+    if (p) p.dcRows ? DC68.inspect(p.dcRows) : p.groupInfo ? AGE4.inspect(p) : detail(p)
   }
 }
 function wheel(e) {

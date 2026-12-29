@@ -33,7 +33,7 @@ function systemStatus(){
   if($('#sysTable')) set('#sysTable',[...systems].map(([key,s])=>'<div><span>'+esc(key)+'</span><b class="'+(s==='Failed'?'bad':'')+'">'+esc(s)+'</b></div>').join(''))
 }
 function systemPanel(){
-  show('System health · AGE 6.5','<div class="bar">'+btn('retryAge','RefreshCw','Retry failed modules')+btn('feedsAge','Radio','Live source health')+'</div><p class="note">The archive, including camera locations and satellite elements, is a dated snapshot. Live sources refresh separately. Extra map layers use snapshot dates. GFS wind has its own model time.</p><div id="sysTable"></div>')
+  show('System health · Omniscope 7.1','<div class="bar">'+btn('retryAge','RefreshCw','Retry failed modules')+btn('feedsAge','Radio','Live source health')+'</div><p class="note">The archive, including camera locations and satellite elements, is a dated snapshot. Live sources refresh separately. Extra map layers use snapshot dates. GFS wind has its own model time.</p><div id="sysTable"></div>')
   $('#retryAge').onclick=()=>{if(snapshotBusy)return notice('Import in progress'); loadSnapshot(true);pollPublic(true)}
   $('#feedsAge').onclick=()=>openHub('sources')
   systemStatus()

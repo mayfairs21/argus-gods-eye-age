@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disaster recovery · Omniscope 7.1</title>
+<link rel="icon" href="assets/OmniscopeLogo.webp"><link rel="stylesheet" href="recovery.css">
+<script defer src="assets/fflate.js"></script><script defer src="assets/icons.js"></script><script defer src="vendor/turf.js"></script>
+<script defer src="recovery-core.js"></script><script defer src="recovery-data.js"></script><script defer src="recovery-map.js"></script><script defer src="recovery.js"></script>
+</head>
+<body>
+<header>
+<a href="./" class="brand" title="Return to globe"><img src="assets/OmniscopeLogo.webp" alt=""><span>OMNI<b>SCOPE</b></span><small>7.1</small></a>
+<nav id="tabs" aria-label="Recovery tools"></nav>
+<a id="toArea" class="back" href="area.html">Area report</a><a class="back" href="planning.html">Planning</a><a class="back" href="./">← Globe</a>
+</header>
+<section id="context">
+<div class="location"><input id="place" list="counties" type="search" aria-label="Search US county or FIPS" placeholder="County or FIPS"><datalist id="counties"></datalist></div>
+<select id="mode" aria-label="Data mode"><option value="archive">Archive</option><option value="field">Current desk</option><option value="demo">Exercise</option></select>
+<div id="asof"></div>
+<button id="import">Import</button><input type="file" id="file" accept=".json,.geojson" hidden>
+<button id="export">Export</button>
+<button id="help" aria-label="Help">?</button>
+</section>
+<main>
+<section id="map">
+<canvas id="surface" tabindex="0" aria-label="Interactive recovery map. Arrow keys pan. Plus and minus zoom."></canvas>
+<div class="topmap">
+<select id="base" aria-label="Basemap"><option value="atlas">Night atlas</option><option value="street">Streets</option><option value="air">US aerial</option><option value="sat">Satellite · VIIRS</option></select>
+<button id="layers">Layers</button>
+<span id="tag"></span>
+</div>
+<div id="layerbox" hidden></div>
+<div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" title="Center selected county" aria-label="Center county">⌂</button></div>
+<div id="peek" hidden></div>
+<div id="comparison" hidden><span>Before</span><input type="range" min="0" max="100" value="50" id="swipe" aria-label="Before and after divider"><span>After</span></div>
+<div id="legend"></div>
+<div id="foot"><span id="scale"></span><span id="credit"></span></div>
+</section>
+<aside><div id="panel">Reading recovery index…</div></aside>
+</main>
+<dialog id="dialog"><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
+<div id="message" role="status" hidden></div>
+</body></html>

@@ -85,14 +85,15 @@ async function texture() {
   let [night, topo, lines] = await Promise.all([
     img('earth-night.jpg'),
     img('earth-topology.png'),
-    get('assets/borders.json'),
+    get('assets/borders.json').catch(()=>[]),
   ])
   borders = lines
+  AGE4.gpu(night,topo)
   let c = document.createElement('canvas')
-  c.width = tw = night.width
-  c.height = th = night.height
+  c.width = tw = Math.min(2048,night.width)
+  c.height = th = Math.round(night.height*tw/night.width)
   let g = c.getContext('2d', { willReadFrequently: true })
-  g.drawImage(night, 0, 0)
+  g.drawImage(night, 0, 0, tw, th)
   let p = g.getImageData(0, 0, tw, th).data
   g.drawImage(topo, 0, 0, tw, th)
   let q = g.getImageData(0, 0, tw, th).data
@@ -240,6 +241,8 @@ function draw(fast = false) {
   base.height = earth.height
   let c = base.getContext('2d')
   c.setTransform(dpr, 0, 0, dpr, 0, 0)
+  const gpu = !flat && AGE4.paint(r)
+  $('#planet').hidden=!gpu
   if (flat) {
     zoom = world / (TAU * radius)
     drawLocal(c, fast)
@@ -247,7 +250,7 @@ function draw(fast = false) {
     drawPoints(fast)
     return
   }
-  if (!flat) {
+  if (!gpu) {
     let halo = c.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.31)
     for (let [v, col] of [
       [0, '#45c8ff'],
@@ -261,6 +264,7 @@ function draw(fast = false) {
     c.fillRect(0, 0, width, height)
   }
   if (!pixels) return
+  if (!gpu) {
   let x0 = Math.max(0, Math.floor(cx - r * (flat ? 2 : 1)) - 1),
     x1 = Math.min(width, Math.ceil(cx + r * (flat ? 2 : 1)) + 1),
     y0 = flat ? 0 : Math.max(0, Math.floor(cy - r) - 1),
@@ -299,6 +303,7 @@ function draw(fast = false) {
   }
   g.putImageData(id, 0, 0)
   c.drawImage(tex, x0, y0, w / scale, h / scale)
+  }
   function paths(lines, color, lineWidth) {
     c.beginPath()
     c.lineWidth = lineWidth
@@ -322,7 +327,7 @@ function draw(fast = false) {
   boundaries(c, fast)
   if (prefs.borders) paths(borders, '#82c8fa66', zoom > 2 ? 0.85 : 0.62)
   if (prefs.cables) paths(cables, '#ffcf5666', 0.8)
-  if (!flat) {
+  if (!flat && prefs.atmosphere) {
     c.beginPath()
     c.arc(cx, cy, r, 0, TAU)
     c.strokeStyle = '#83d8ffef'
@@ -362,6 +367,7 @@ function projectSat(e, t) {
 }
 function drawPoints(fast = false) {
   if (!width || !pixels) return
+  AGE4.flowSync()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, earth.width, earth.height)
   ctx.drawImage(base, 0, 0)
@@ -369,6 +375,7 @@ function drawPoints(fast = false) {
   let r = radius * zoom
   hit = []
   pins = []
+  MON.draw()
   drawAurora(fast)
   if (liveMode) drawTracks()
   let used = new Set(),
@@ -432,12 +439,13 @@ function drawPoints(fast = false) {
     const [x, y, z] = proj(selected.lat, selected.lon)
     if (z > 0) add(x, y, selected, false, true)
   }
-  let order = [0, 1, 3, 4, 5, 6, 7].filter(
+  let order = [0, 1, 2, 3, 4, 5, 6, 7].filter(
       (k) => k < types.length && k !== satIdx(),
     ),
     active = order.filter((k) => types[k]?.on && byType[k]?.length)
   let options = {}
-  for (let k of active) {
+  const grouped = AGE4.plot(on,fast)
+  if (!grouped) for (let k of active) {
     let list = byType[k],
       points = []
     for (let i = 0; i < list.length; i++) {
@@ -474,7 +482,7 @@ function drawPoints(fast = false) {
   {
     let limit = clamp(Math.round(radius / 21), 7, 20)
     for (let pass = 0; pass < limit; pass++) {
-      for (let k of [0, 3, 4, 1, 5, 7, 6].filter((k) => k < types.length)) {
+      for (let k of [0, 3, 4, 1, 5, 7, 6, 2].filter((k) => k < types.length)) {
         if (pins.length >= limit || !options[k]?.length) continue
         if (pass >= 2 && [3, 7, 5].includes(k) && active.length > 3) continue
         let winner = null,
@@ -500,8 +508,9 @@ function drawPoints(fast = false) {
       }
     }
   }
-  if (window.drawExtraLayers) drawExtraLayers(ctx, proj, on, hit)
-  if (powerOn && outages.length) {
+  if (HIST.active) HIST.tracks()
+  if (!HIST.active && window.drawExtraLayers) drawExtraLayers(ctx, proj, on, hit)
+  if (!HIST.active && powerOn && outages.length) {
     for (let e of outages) {
       let [x, y, z] = proj(e.lat, e.lon)
       if (z < 0.035 || !on(x, y)) continue
@@ -517,7 +526,7 @@ function drawPoints(fast = false) {
       hit.push({ x, y, e })
     }
   }
-  if (cellOn && cellTowers.length) {
+  if (!HIST.active && cellOn && cellTowers.length) {
     ctx.fillStyle = '#ffcf58cc'
     for (let e of cellTowers) {
       if (!Number.isFinite(e.lat) || !Number.isFinite(e.lon)) continue
@@ -562,7 +571,7 @@ function drawPoints(fast = false) {
           starlink: '#f1fa8c',
         }[e.group] || '#bb95ff'
       let [gx, gy, gz] = proj(e.lat, e.lon)
-      if (gz > 0.05) {
+      if (gz > 0.05 && (zoom>1.5 || selected===e)) {
         ctx.strokeStyle = col + '33'
         ctx.lineWidth = 1
         ctx.beginPath()
@@ -570,6 +579,7 @@ function drawPoints(fast = false) {
         ctx.stroke()
       }
       ctx.strokeStyle = col
+      if (zoom<=1.5 && selected!==e && e.group!=='stations') {ctx.fillStyle=col+'9a';ctx.fillRect(x-0.9,y-0.9,1.8,1.8);hit.push({x,y,e});continue}
       ctx.lineWidth = 1.4
       ctx.beginPath()
       ctx.moveTo(x - 3, y)
@@ -647,7 +657,7 @@ function drawPoints(fast = false) {
     ctx.stroke()
     ctx.setLineDash([])
   }
-  if (prefs.labels && (!flat || style === 'air' || fallbackMap)) {
+  if (prefs.labels && (!flat || style === 'atlas' || style === 'air' || fallbackMap)) {
     let labs = []
     ctx.font = '500 11px Mono'
     ctx.textAlign = 'center'
@@ -671,6 +681,7 @@ function drawPoints(fast = false) {
       if (
         !on(x, y) ||
         z < 0.42 ||
+        AGE4.covered(x,y) ||
         pins.some((p) => Math.abs(p.x - x) < 47 && Math.abs(p.y - y) < 24) ||
         labs.some((p) => Math.hypot(p.x - x, p.y - y) < 90)
       )
@@ -699,15 +710,16 @@ function drawPoints(fast = false) {
           'px;--delay:-' +
           i * 0.3 +
           's;--c:' +
-          (types[e.k]?.c || '#fff') +
+          (types[sat ? satIdx() : e.k]?.c || '#fff') +
           '">' +
-          svg(types[e.k]?.icon || 'Video') +
+          svg(types[sat ? satIdx() : e.k]?.icon || 'Video') +
           '</button>',
       )
       .join(''),
   )
 }
 function fly(a, b, z = 1, name = 'Global view', e = null) {
+  AGE4.rotate(false)
   selected = e
   $('#region').textContent = name
   $('#tip').hidden = true
@@ -806,6 +818,7 @@ let pointers = new Map(),
     return Math.hypot(a.x - b.x, a.y - b.y)
   }
 earth.onpointerdown = (e) => {
+  if(!flat)AGE4.rotate(false)
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   earth.setPointerCapture(e.pointerId)
   drag = true
@@ -826,7 +839,7 @@ function hover(x, y, e) {
   let tip = $('#tip')
   tip.hidden = !e
   if (!e) return
-  tip.textContent = headline(e)
+  tip.textContent = e.groupInfo ? e.title : headline(e)
   tip.style.left = clamp(x + 16, 4, innerWidth - tip.offsetWidth - 6) + 'px'
   tip.style.top = clamp(y + 14, 5, innerHeight - tip.offsetHeight - 6) + 'px'
 }
@@ -837,7 +850,7 @@ $('#markers').onpointerover = (e) => {
 $('#markers').onpointerout = earth.onpointerleave = () =>
   ($('#tip').hidden = true)
 function closest(x, y) {
-  return hit.find((p) => (x - p.x) ** 2 + (y - p.y) ** 2 < 36)?.e
+  return hit.find((p) => (x - p.x) ** 2 + (y - p.y) ** 2 < (p.radius || 6)**2)?.e
 }
 let frame
 earth.onpointermove = (e) => {
@@ -917,11 +930,13 @@ earth.onpointerup = earth.onpointercancel = (e) => {
   drag = false
   if (rotating) draw()
   else {
+    if (e.type==="pointercancel" || MON.takePoint(e.offsetX,e.offsetY)) return
     let p = closest(e.offsetX, e.offsetY)
-    if (p) detail(p)
+    if (p) p.groupInfo ? AGE4.inspect(p) : detail(p)
   }
 }
 function wheel(e) {
+  AGE4.rotate(false)
   e.preventDefault()
   let f = Math.exp(
     -clamp(e.deltaY * (e.deltaMode === 1 ? 16 : 1), -220, 220) *
@@ -981,109 +996,11 @@ if (narrow) {
   collapse('Right', true)
 }
 resize()
-async function init() {
-  let [
-    geo,
-    rec,
-    streams,
-    tle,
-    ca,
-    co,
-    st,
-    settings,
-    lines,
-    scenes,
-    alertPoints,
-  ] = await Promise.all(
-    [
-      'events-geo',
-      'events-recent',
-      'streams',
-      'tle',
-      'cameras',
-      'collectors',
-      'stats',
-      'settings',
-      'geojson-submarine_cable',
-      'geojson-imagery_scene',
-      'geojson-weather_alert',
-    ].map((k) =>
-      (k==='events-geo' ? data('stats').then(d=>d.complete_export ? {events:[]} : data(k)) : data(k)).catch((error) => {
-        // Reject missing parts instead of silently displaying an incomplete layer.
-        throw error
-      }),
-    ),
-  )
-  stats = st
-  until = Math.max(st.generated, streams.generated)
-  now = until
-  sources = co
-  cables = lines.features.flatMap((f) =>
-    f.geometry.type === 'MultiLineString'
-      ? f.geometry.coordinates
-      : [f.geometry.coordinates],
-  )
-  areas = [
-    ...settings.aois.map((a) => [a.name, a.lat, a.lon]),
-    ['Suez Canal', 30.85, 32.32],
-    ['Panama Canal', 9.02, -79.62],
-    ['Gallatin, TN', 36.388, -86.447, '', 13],
-    ['Sumner County, TN', 36.47, -86.46, '', 9],
-    ['Tennessee', 35.8, -86.5],
-    ...cities.filter((a) => a[0] !== 'Gallatin, TN'),
-  ]
-  events = mergeArchive(
-    st.complete_export ? rec.events : [...geo.events, ...rec.events, ...streams.events],
-    scenes,
-    alertPoints,
-  )
-    .map(bindEvent)
-    .sort((a, b) => b.ts - a.ts)
-  cats = [...new Map(events.map((e) => [e.category, e.k])).entries()].sort()
-  cellTowers = events.filter((e) => e.category === 'cell_tower')
-  $('#cellCount').textContent = num(cellTowers.length)
-  cams = ca.cameras.map((e) =>
-    bindEvent({
-      ...e,
-      id: 'cam-' + e.id,
-      title: e.name,
-      place: e.place || (e.state ? e.city + ', ' + e.state : e.city + ', ' + ({ CALTRANS: 'CA', NYCDOT: 'NY', TFL_JAMCAMS: 'UK', FINTRAFFIC: 'Finland' }[e.source_id] || e.country)),
-      category: 'camera',
-      source: e.source_id,
-      k: 8,
-    }),
-  )
-  cams.forEach((e) => (e.k = 8))
-  AGE.aircraft = events.filter((e) => e.category.startsWith('aircraft'))
-  AGE.ships = events.filter((e) => e.category.includes('vessel'))
-  AGE.cameras = cams
-  for (let k of ['aircraft', 'ships', 'cameras']) {
-    let el = $('#cnt-' + k)
-    if (el) el.textContent = num(AGE[k].length)
-  }
-  for (let [group, list] of Object.entries(tle.groups))
-    for (let s of list) {
-      let e = bindEvent({
-        ...s,
-        id: 'sat-' + group + s.norad,
-        group,
-        source: group,
-        title: s.name,
-        category: 'satellite',
-        rec: satellite.twoline2satrec(s.l1, s.l2),
-      })
-      sats.push(e)
-      projectSat(e, now)
-    }
-  startPublicFeeds()
-  draw()
-}
-Promise.all([texture(), init()])
-  .then(() => ($('#loader').hidden = true))
-  .catch((err) => {
-    console.error(err)
-    set(
-      '#loader',
-      'Unable to load archive. <button onclick="location.reload()">Retry</button>',
-    )
+window.addEventListener('DOMContentLoaded',()=> {
+  bootSystems()
+  texture().catch(()=>{
+    pixels=new Uint8ClampedArray([8,35,62,255]);tw=th=1
+    get('assets/borders.json').then(d=>{borders=d;draw()}).catch(()=>{})
+    draw(); notice('Earth textures unavailable · basic map')
   })
+})

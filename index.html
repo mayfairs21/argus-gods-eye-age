@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Argus Gods Eye (AGE) — Global Intelligence</title>
+    <title>ARGUS 6.5 · Global Intelligence</title>
     <meta name="theme-color" content="#060b13" />
     <link rel="icon" href="assets/argus.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -14,20 +14,26 @@
     <script defer src="assets/fflate.js"></script>
     <script defer src="assets/icons.js"></script>
     <script defer src="assets/satellite.min.js"></script>
+    <link rel="stylesheet" href="vendor/maplibre.css" />
+    <link rel="stylesheet" href="age4.css" /><link rel="stylesheet" href="time.css" /><link rel="stylesheet" href="analysis.css" />
+    <script defer src="vendor/supercluster.js"></script>
     <script defer src="snapshot.js"></script>
+    <script defer src="routing.js"></script>
     <script defer src="app.js"></script>
     <script defer src="cartography.js"></script>
     <script defer src="feeds.js"></script>
     <script defer src="live.js"></script>
     <script defer src="intel.js"></script>
     <script defer src="coverage.js"></script>
-    <script defer src="globe.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="systems.js"></script>
+    <script defer src="time.js"></script><script defer src="vendor/turf.js"></script><script defer src="patterns.js"></script><script defer src="analysis.js"></script><script defer src="globe.js"></script>
     <script defer src="layers.js"></script>
-  </head>
+  <link rel="stylesheet" href="six.css"/><script defer src="six.js"></script><script defer src="studio.js"></script></head>
   <body>
     <header id="top">
       <button id="home" aria-label="Argus home">
-        <img src="assets/argus.svg" alt="" />Argus Gods Eye (AGE)
+        <img src="assets/argus.svg" alt="" />ARGUS <small>AGE 6.5</small>
       </button>
       <nav id="nav">
         <button class="selected" data-screen="globe">
@@ -38,7 +44,8 @@
         ><button data-screen="feeds" id="feedHub">
           <i data-i="Radio"></i>Live feeds
         </button>
-      </nav>
+        <button data-screen="history" id="timeHub"><i data-i="History"></i>History</button>
+      <button data-screen="foresight" id="future6">Foresight</button><button data-screen="studio" id="film6">Stories</button></nav>
       <button id="search" title="Search ARGUS (/)">
         <i data-i="Search"></i><span>Search ARGUS</span><kbd>/</kbd>
       </button>
@@ -62,14 +69,14 @@
     </header>
     <main>
       <div id="stage">
-        <canvas id="space"></canvas><canvas id="streets" hidden></canvas
+        <canvas id="space"></canvas><canvas id="planet" hidden></canvas><div id="atlas" hidden></div><canvas id="streets" hidden></canvas
         ><canvas id="precip" hidden></canvas
         ><canvas
           id="earth"
           aria-label="Interactive earth. Drag to rotate, scroll to zoom, or use the arrow and plus and minus keys."
           tabindex="0"
         ></canvas>
-        <div id="markers"></div>
+        <canvas id="flow"></canvas><div id="markers"></div>
         <div id="tip" hidden></div>
       </div>
       <div id="view" class="panel group">
@@ -77,7 +84,7 @@
           <i data-i="Globe"></i>3D Globe</button
         ><button data-view="2"><i data-i="Map"></i>2D Map</button>
         <select hidden id="mapstyle" title="Basemap" aria-label="Basemap">
-          <option value="night">Night</option>
+          <option value="atlas">Vector atlas</option><option value="night">Night</option>
           <option value="street">Streets</option>
           <option value="air">US aerial</option>
           <option value="viirs">VIIRS daily</option>
@@ -96,7 +103,15 @@
             <i data-i="PanelLeftClose"></i>
           </button>
         </div>
-        <div class="rows" id="layers"></div>
+        <div id="scrollLayers">
+          <div class="enter6"><button data-screen="foresight"><i data-i="Activity"></i>Foresight</button><button data-screen="studio"><i data-i="Play"></i>Stories</button></div><div id="labButtons"><button data-screen="history"><i data-i="History"></i>History</button><button data-screen="analysis"><i data-i="Activity"></i>Analysis<span id="matches5" hidden></span></button></div><button id="clearArea" hidden></button>
+          <div id="visuals">
+          <div class="eyebrow">Visualization</div>
+          <div class="vgroup"><button id="groups">Clusters</button><button id="dots">Points</button><button id="density">Density</button></div>
+          <button class="layer" id="wind" role="switch" aria-checked="false" style="--c:#64e8dc"><i data-i="Waves"></i>Wind field<small>GFS · 10 m</small><span class="toggle"></span></button>
+          <div id="windKey" hidden></div>
+          </div>
+          <div class="rows" id="layers"></div>
           <button
             class="layer"
             style="--c: #49e1c1"
@@ -143,7 +158,7 @@
             <i data-i="Zap"></i>Power outages<small id="powerCount"></small
             ><span class="toggle"></span>
           </button>
-          <button class="layer" style="--c: #42d6ff" id="lyr-aircraft" role="switch" aria-checked="false" title="Live/archived aircraft positions">
+          <div class="eyebrow" style="margin-top:12px">Snapshot layers</div><button class="layer" style="--c: #42d6ff" id="lyr-aircraft" role="switch" aria-checked="false" title="Archived aircraft positions">
             <i data-i="Plane"></i>Aircraft<small id="cnt-aircraft"></small><span class="toggle"></span>
           </button>
           <button class="layer" style="--c: #2ee6bf" id="lyr-ships" role="switch" aria-checked="false" title="Vessel positions (AIS archive)">
@@ -155,7 +170,7 @@
           <button class="layer" style="--c: #fb923c" id="lyr-flock" role="switch" aria-checked="false" title="Flock Safety license-plate readers (OpenStreetMap)">
             <i data-i="Binoculars"></i>Flock ALPR<small id="cnt-flock"></small><span class="toggle"></span>
           </button>
-          <button class="layer" style="--c: #facc15" id="lyr-lightning" role="switch" aria-checked="false" title="GOES GLM lightning flashes">
+          <button class="layer" style="--c: #facc15" id="lyr-lightning" role="switch" aria-checked="false" title="GOES GLM lightning snapshot">
             <i data-i="CloudLightning"></i>Lightning<small id="cnt-lightning"></small><span class="toggle"></span>
           </button>
           <button class="layer" style="--c: #38bdf8" id="lyr-gauges" role="switch" aria-checked="false" title="USGS stream gauges nationwide">
@@ -167,8 +182,26 @@
           <button class="layer" style="--c: #e879f9" id="lyr-gpsjam" role="switch" aria-checked="false" title="GPS interference % by area (gpsjam.org)">
             <i data-i="Radio"></i>GPS jamming<small id="cnt-gpsjam"></small><span class="toggle"></span>
           </button>
-          <button class="layer" style="--c: #ef4444" id="lyr-conflicts" role="switch" aria-checked="false" title="Ukraine front line (DeepStateMap) + UCDP conflict events + NASA FIRMS thermal + military aircraft (adsb.lol) + GDELT conflict news">
-            <i data-i="Crosshair"></i>Conflicts<small id="cnt-conflicts"></small><span class="toggle"></span>
+          <button class="layer" style="--c: #ff8459" id="lyr-international_military" role="switch" aria-checked="false" title="International military actions and tensions · reported or inferred, not confirmed">
+            <i data-i="Crosshair"></i>Intl. military &amp; tensions<small id="cnt-international_military"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #cf9bff" id="lyr-crime" role="switch" aria-checked="false" title="Reported criminal incidents, organized crime and criminal proceedings">
+            <i data-i="ShieldAlert"></i>Crime<small id="cnt-crime"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #f1c570" id="lyr-protest" role="switch" aria-checked="false" title="Public demonstrations and unrest">
+            <i data-i="Flag"></i>Protests &amp; civil unrest<small id="cnt-protest"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #94a6bb" id="lyr-needs_review" role="switch" aria-checked="false" title="Insufficient evidence to assign a category">
+            <i data-i="Search"></i>Needs review<small id="cnt-needs_review"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #ef4444" id="lyr-frontline" role="switch" aria-checked="false" title="Front line geometry · independent of reports">
+            <i data-i="Map"></i>Front lines<small id="cnt-frontline"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #93c5fd" id="lyr-milair" role="switch" aria-checked="false" title="A flight alone does not indicate military action">
+            <i data-i="Plane"></i>Military aircraft<small id="cnt-milair"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #fb7185" id="lyr-firms" role="switch" aria-checked="false" title="NASA FIRMS detections, including non-fire heat">
+            <i data-i="Flame"></i>Thermal detections<small id="cnt-firms"></small><span class="toggle"></span>
           </button>
           <button class="layer" style="--c: #a3e635" id="lyr-disease" role="switch" aria-checked="false" title="Disease outbreaks (WHO, CDC, ECDC, PAHO)">
             <i data-i="HeartPulse"></i>Disease &amp; outbreaks<small id="cnt-disease"></small><span class="toggle"></span>
@@ -180,7 +213,7 @@
             <i data-i="Newspaper"></i>Daily brief<small>Copy</small>
           </button>
         </div>
-        <div id="layerFoot">
+        </div><div id="layerFoot">
           <button id="custom">
             <i data-i="SlidersHorizontal"></i>Layer settings
           </button>
@@ -204,7 +237,7 @@
           ><button id="archiveMode">Archive</button
           ><button id="health" data-screen="feeds">Feeds</button>
         </div>
-        <div class="tabs" id="tabs">
+        <div id="origin"></div><div class="tabs" id="tabs">
           <button data-feed="high" class="current">Highlights</button
           ><button data-feed="new">Latest</button
           ><button data-feed="saved"><i data-i="Bookmark"></i>Saved</button>
@@ -217,6 +250,17 @@
       <button class="panel raise" id="openRight" hidden title="Open feed">
         <i data-i="Activity"></i><span>Intel feed</span>
       </button>
+      <div id="drawTools" class="panel" hidden><span id="pointCount"></span><button id="undoArea">Undo</button><button id="endArea">Save area</button><button id="cancelArea">Cancel</button></div>
+      <div id="replayTools" class="panel" hidden>
+        <button id="graph5" hidden>Evidence</button><button data-screen="history" id="histEdit">Edit window</button>
+        <button id="rewind" title="Step back one hour">−1h</button>
+        <button id="forward" title="Step forward one hour">+1h</button>
+        <button id="exitTime">Exit replay</button></div>
+      <div id="sceneStrip" class="panel">
+        <button id="light" title="Change lighting">Solar</button>
+        <button id="spin" title="Toggle Earth rotation" aria-pressed="false"><i data-i="Play"></i>Rotate</button>
+        <button id="system" title="System health and recovery">Status</button>
+      </div>
       <div id="mapTools">
         <div class="panel">
           <button data-tool="plus" title="Zoom in"><i data-i="Plus"></i></button

@@ -168,6 +168,10 @@ let types = [
     'internet_outage gps_jamming bgp_anomaly bgp_routing cell_tower datacenter cable_landing submarine_cable',
   ],
   ['Other events', 'TriangleAlert', '#ff7dab', ''],
+  ['Intl. military & tensions','Crosshair','#ff8459','international_military'],
+  ['Crime','ShieldAlert','#cf9bff','crime'],
+  ['Protests & civil unrest','Flag','#f1c570','protest'],
+  ['Needs review','Search','#94a6bb','needs_review'],
 ].map(([name, icon, c, keys], i) => ({
   name,
   icon,
@@ -204,6 +208,7 @@ let events = [],
   timer,
   feedSize = 40
 const prefs = {
+  atmosphere: true,
   reverseDragY: false,
   borders: true,
   orbits: true,
@@ -217,7 +222,7 @@ const regions = new Intl.DisplayNames('en', { type: 'region' }),
 const clean = (e) =>
   e.title.replace(/^[^A-Za-z0-9]+/u, '').replaceAll('  ', ' ')
 function headline(e) {
-  if (e.feed || e.extra) return e.title
+  if (e.historical || e.feed || e.extra) return e.title
   if (e.category === 'sanctioned_vessel')
     return 'Profile flag · ' + (e.props?.vessel || clean(e))
   let p = e.props || {},
@@ -266,6 +271,7 @@ function loc(e) {
   )
 }
 const tags = {
+  ...ROUTE.labels,
   earthquake: 'Earthquake',
   tn_earthquake: 'Earthquake',
   wildfire: 'Wildfire',
@@ -313,8 +319,10 @@ function item(e) {
 }
 let idmap = new Map()
 function bindEvent(e) {
-  e.k = types.findIndex((t) => t.keys.includes(e.category))
-  if (e.k < 0) e.k = types.length - 1
+  if(!e.feed&&!e.historical)ROUTE.apply(e)
+  const family = e.feed ? publicTypes : archiveTypes
+  e.k = family.findIndex((t) => t.keys.includes(e.category))
+  if (e.k < 0) e.k = e.feed ? family.length - 1 : 7
   e.q = [
     e.title,
     e.category,
@@ -323,6 +331,7 @@ function bindEvent(e) {
     country(e),
     e.city, e.place, e.state, e.operator,
     e.props?.aoi,
+    ROUTE.labels[e.category], e.props?.routing_reason,
     e.props?.area,
     e.props?.station,
     e.props?.issuer,
@@ -402,6 +411,7 @@ function refresh(rebuild = true) {
     const start = until - span * 3600
     pool = events.filter(
       (e) =>
+        (!liveMode || MON.accept(e)) &&
         (topicMode || (e.ts >= start && e.ts <= until)) &&
         e.severity >= minimum &&
         !disabled.has(e.category) &&
@@ -416,11 +426,12 @@ function refresh(rebuild = true) {
         ? 'Edit active filters'
         : 'Layer settings')
   now = until - (1 - portion) * 3600 * span
+  if(HIST.active)HIST.sync()
   counts = types.map(() => 0)
   byType = types.map(() => [])
   visible = []
   for (const e of pool)
-    if (topicMode || e.ts <= now) {
+    if (topicMode || (e.ts <= now && (!HIST.active || HIST.inTrail(e)))) {
       if (counts[e.k] == null) continue
       counts[e.k]++
       if (types[e.k]?.on) {
@@ -455,9 +466,11 @@ function refresh(rebuild = true) {
     $$('#layers .layer small').forEach(
       (el) => (el.textContent = num(counts[el.parentElement.dataset.layer])),
     )
+  AGE4.reindex()
   renderFeed()
   histogram()
-  drawPoints()
+  if (!flat && AGE4.light==='Solar' && AGE4.solarDue()) draw()
+  else drawPoints()
 }
 function highlights(list) {
   let groups = new Map()
@@ -478,7 +491,7 @@ function highlights(list) {
     'multi_int_alert',
     'gps_jamming',
     'maritime_anomaly',
-    'conflict',
+    'international_military', 'crime', 'protest',
     'aircraft_mil',
     'tn_nws_alert',
     'maritime_event',
@@ -615,7 +628,7 @@ function histogram() {
     '#stamp',
     svg('History') +
       '<span>' +
-      (portion === 1 ? (liveMode ? 'Live window' : 'Snapshot') : 'Replay') +
+      (HIST.active ? 'History' : portion === 1 ? (liveMode ? 'Live window' : 'Snapshot') : 'Replay') +
       ' · ' +
       date(now) +
       '<br>' +
@@ -633,6 +646,7 @@ function pause() {
 }
 $('#play').onclick = () => {
   if (playing) return pause()
+  if(HIST.active&&portion>=1)portion=0
   if (portion >= 1) {
     const first = pool.findLast((e) => types[e.k]?.on)
     portion = first
@@ -710,7 +724,9 @@ async function downloadBundle(withData, b) {
   b.textContent = 'Preparing ZIP…'
   try {
     const files = [
-      'index.html',
+      'index.html','routing.js','six.css','six.js','studio.js','assets/risk-map.json','analysis.js','patterns.js','analysis.css','vendor/turf.js','vendor/turf-LICENSE.txt','time.js','time.css','systems.js','engine.js','age4.css','assets/earth-day.jpg','assets/wind.json','assets/land.json',
+      'vendor/maplibre.js','vendor/maplibre.css','vendor/deck.min.js','vendor/supercluster.js',
+      'vendor/supercluster-LICENSE.txt','vendor/maplibre-gl-LICENSE.txt','vendor/deck-LICENSE.txt','vendor/kdbush-LICENSE.txt',
       'README.txt',
       'app.js','snapshot.js','coverage.js','layers.js',
       'live.js',
@@ -768,7 +784,12 @@ async function downloadBundle(withData, b) {
       const manifest=await get('data/files.json')
       files.splice(files.findIndex(p=>p.startsWith('data/')))
       files.push('data/files.json',...manifest.map(name=>'data/'+name))
+      const future=await get('foresight/index.json')
+      files.push('foresight/index.json','foresight/flood-replay.gz','foresight/road-replay.gz',...future.ledger.map(f=>'foresight/'+f))
+      const hindex=await get('history/index.json')
+      files.push('history/index.json',...hindex.days.flatMap(d=>d.parts.map(n=>'history/'+n)))
       for (const [key] of usDefs) {
+        if(!await fetch("data/us/"+key+".json",{method:"HEAD"}).then(r=>r.ok && r.headers.get("content-type")?.includes("json")).catch(()=>false))continue
         const meta=await get('data/us/'+key+'.json')
         files.push('data/us/'+key+'.json',...[...meta.index,...meta.parts].map(([file])=>'data/us/'+file))
       }
@@ -778,7 +799,7 @@ async function downloadBundle(withData, b) {
       files.slice(i,i+6).map(async (path) => {
         let res = await window.ageRawFetch(path)
         if (!res.ok) throw Error(path)
-        archive[path] = [new Uint8Array(await res.arrayBuffer()),{level:path.endsWith('.bin') ? 0 : 4}]
+        archive[path] = [new Uint8Array(await res.arrayBuffer()),{level:path.startsWith('data/us/') ? 0 : 4}]
       }),
     )
     const bytes = fflate.zipSync(archive, { level: 4 })
@@ -799,8 +820,9 @@ async function downloadBundle(withData, b) {
 }
 function displaySettings() {
   show(
-    'Display settings · AGE 3.3',
+    'Display settings · AGE 6.5',
     Object.entries({
+      atmosphere: 'Atmospheric glow',
       reverseDragY: 'Reverse vertical dragging',
       borders: 'Country outlines on globe',
       labels: 'City labels on globe and aerial',
@@ -810,7 +832,7 @@ function displaySettings() {
     })
       .map(([k, v]) => sw(prefs[k], v, 'data-pref="' + k + '"'))
       .join('') +
-      '<p class="section">Times pair UTC with Gallatin, Tennessee (CST or CDT). By default, the globe and map follow your drag. Scroll or pinch to zoom. Press F to hide panels, / to search and Esc to close.</p><div class="note">Dots sample nearby records at this scale. Zoom in for more detail. Satellite tracks are calculated from archived orbital elements. The timeline replays records by timestamp, without interpolating vessel or aircraft positions.</div><h3 class="section">Cloudflare export</h3><p class="note">The full site includes this snapshot. Use the theme alone with a fresh ARGUS data folder.</p><div class="bar">' +
+      '<p class="section">Times pair UTC with Gallatin, Tennessee (CST or CDT). By default, the globe and map follow your drag. Scroll or pinch to zoom. Press F to hide panels, / to search and Esc to close.</p><div class="note">Clusters count located reports. Points mode samples nearby dots. Density shows relative concentration. Zoom in for more detail. Satellite tracks are calculated from archived orbital elements. The timeline replays records by timestamp, without interpolating vessel or aircraft positions.</div><h3 class="section">Cloudflare export</h3><p class="note">The full site includes this snapshot. Use the theme alone with a fresh ARGUS data folder.</p><div class="bar">' +
       btn('exportSite', 'Download', 'Full site') +
       btn('exportTheme', 'Download', 'Theme only') +
       '</div><a class="btn" href="assets/credits.txt" target="_blank">Map credits</a>',
@@ -1000,7 +1022,7 @@ document.addEventListener('click', (e) => {
     b.setAttribute('aria-checked', t.on)
     refresh(false)
   }
-  if (d.range) {
+  if (d.range && !HIST.active) {
     pause()
     selected = null
     span = +d.range
@@ -1013,7 +1035,11 @@ document.addEventListener('click', (e) => {
     if (d.screen === 'globe') {
       closePanel()
       reset()
-    } else if (d.screen === 'topics') intelligence()
+    } else if (d.screen === 'analysis') MON.open()
+    else if (d.screen === 'history') HIST.open()
+    else if (d.screen === 'foresight') SIX.open()
+    else if (d.screen === 'studio') STUDIO.open()
+    else if (d.screen === 'topics') intelligence()
     else if (['feeds', 'space'].includes(d.screen))
       openHub(d.screen === 'space' ? 'space' : 'local')
     else if (d.screen === 'intel' && topicMode) topicMode.back()
@@ -1175,6 +1201,7 @@ function detail(e, back) {
     img.src = e.stream_url
   }
   $('#bookmark').onclick = () => {
+    if(e.historical)idmap.set(e.id,e)
     if (saved.has(e.id)) saved.delete(e.id)
     else saved.add(e.id)
     write('saved', [...saved])
@@ -1190,12 +1217,17 @@ function detail(e, back) {
   if (mapped) {
     $('#showMap').onclick = () => {
       closePanel()
+      if(e.historical){
+        if(!HIST.active||!events.includes(e)||e.ts>now||!HIST.inTrail(e))
+          HIST.start([e],e.ts-1800,e.ts+1,0,null)
+        types[e.k].on=true;refresh();fly(e.lat,e.lon,8,HIST.label(e.category),e);return
+      }
       if (e.extra && !events.includes(e)) {
         openTopicMap(e.extra, [e], () => browse(e.extra), e)
         return
       }
       if (topicMode && !events.includes(e) && !cam && !e.feed) changeMode(false)
-      if (sat && liveMode) changeMode(false)
+      if (sat && (liveMode || HIST.active)) changeMode(false)
       if (e.feed && !liveMode) changeMode(true)
       if (!e.feed && !sat && !cam && liveMode) changeMode(false)
       if (sat) {
@@ -1655,6 +1687,7 @@ $('#menu').onclick = () =>
           '</button>',
       )
       .join('') +
+      '<button class="opt" data-screen="analysis">'+svg('Activity')+'Analysis</button>' +
       '<button class="opt" data-screen="sat">' +
       svg('Satellite') +
       'Satellites</button>',

@@ -11,15 +11,48 @@ const EXTRA = {
   perimeters: { color: '#ff6b35', rad: 4.5, file: 'perimeters', poly: true },
   gpsjam: { color: '#e879f9', rad: 2.6, file: 'gpsjam' },
   frontline: { color: '#ef4444', rad: 3, file: 'frontline', poly: true },
-  conflict: { color: '#f97316', rad: 3, file: 'conflict' },
+  international_military: { color:'#ff8459',rad:3, routed:true },
+  crime: { color:'#cf9bff',rad:3, routed:true },
+  protest: { color:'#f1c570',rad:3, routed:true },
+  needs_review: { color:'#94a6bb',rad:2.5, routed:true },
   firms: { color: '#fb7185', rad: 2.2, file: 'firms' },
   milair: { color: '#93c5fd', rad: 2.6, file: 'milair' },
-  gdelt: { color: '#a78bfa', rad: 2.6, file: 'gdelt' },
+
   disease: { color: '#a3e635', rad: 4, file: 'disease' },
 }
 for (let k of Object.keys(EXTRA)) AGE[k] = AGE[k] || []
 const extraOn = {}
+let routedLoad
+async function loadReports(){
+  if(routedLoad)return routedLoad
+  routedLoad=(async()=>{
+    const groups=Object.fromEntries(Object.keys(ROUTE.labels).map(k=>[k,[]]))
+    const seen=new Set()
+    const responses=await Promise.allSettled(['conflict','gdelt'].map(data))
+    for(const {value:d} of responses){
+      if(!d)continue
+      for(const row of d.events){
+        if(seen.has(row.id))continue
+        seen.add(row.id)
+        const e=bindEvent({...row,ts:row.ts||d.generated})
+        e.extra='snapshot-'+e.category
+        groups[e.category]?.push(e)
+        if(seen.size%600===0)await new Promise(resolve=>setTimeout(resolve,0))
+      }
+    }
+    const failures=responses.filter(r=>r.status==='rejected').length
+    for(const k in groups){
+      AGE[k]=groups[k]
+      const el=$('#cnt-'+k)
+      el.textContent=failures===2?'err':num(groups[k].length)+(failures?'*':'')
+      el.title=failures?'Incomplete snapshot. Toggle to retry.':'Snapshot · '+ROUTE.labels[k]
+    }
+    if(failures)routedLoad=null
+  })()
+  return routedLoad
+}
 async function loadExtra(k) {
+  if(EXTRA[k].routed)return loadReports()
   let cfg = EXTRA[k]
   if (!cfg.file || AGE[k].length) return
   let el = $('#cnt-' + k)
@@ -54,24 +87,7 @@ async function loadExtra(k) {
     if (el) el.textContent = 'err'
   }
 }
-const CONFLICT_KEYS = ['frontline', 'conflict', 'firms', 'milair', 'gdelt']
-let cb = $('#lyr-conflicts')
-if (cb) cb.onclick = async () => {
-  let on = !extraOn.conflicts
-  extraOn.conflicts = on
-  cb.setAttribute('aria-checked', on)
-  for (let k of CONFLICT_KEYS) extraOn[k] = on
-  if (on) {
-    let el = $('#cnt-conflicts')
-    if (el) el.textContent = '…'
-    await Promise.all(CONFLICT_KEYS.map(loadExtra))
-    let total = CONFLICT_KEYS.reduce((n, k) => n + AGE[k].length, 0)
-    if (el) el.textContent = num(total)
-  }
-  drawPoints()
-}
 for (let k of Object.keys(EXTRA)) {
-  if (CONFLICT_KEYS.includes(k)) continue
   let b = $('#lyr-' + k)
   if (!b) continue
   b.onclick = async () => {
@@ -178,17 +194,10 @@ $('#issPasses').onclick = () => {
 }
 // --- Daily brief ---
 $('#dailyBrief').onclick = () => {
-  let cutoff = Date.now() / 1000 - 86400
-  let pool = [...events]
-    .filter((e) => e.severity >= 5 && e.ts > cutoff && e.ts < cutoff + 90000)
-    .sort((a, b) => b.severity - a.severity || b.ts - a.ts)
-  let pick = (list, n) => { let seen = new Set(); return list
-        .filter((e) => {
-          let key = e.category + e.title.slice(0, 40)
-          if (seen.has(key)) return false
-          seen.add(key)
-          return true
-        }).slice(0, n) }
+  const cutoff = (HIST.active?now:liveMode ? instant() : until) - 86400
+  const pool = [...events].filter(e=>e.severity>=5 && e.ts>cutoff && e.ts<=cutoff+86400)
+    .sort((a,b)=>b.severity-a.severity || b.ts-a.ts)
+  const pick = (list,n)=>briefGroups(list).slice(0,n)
   let global = pick(pool, 10),
     us = pick(
       pool.filter(
@@ -206,16 +215,15 @@ $('#dailyBrief').onclick = () => {
     '] ' +
     e.title +
     ' (' +
-    e.category +
-    ')'
+    e.category + ') · ' + e.source + (e.related>1 ? ' · '+e.related+' reports' : '') + (e.url ? '\n   '+e.url : '')
   let text =
     'ARGUS GODS EYE (AGE) — DAILY BRIEF\n' +
-    new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }) +
+    (liveMode?'LIVE':'ARCHIVE') + ' · ' + new Date((cutoff+86400)*1000).toLocaleString('en-US', { timeZone: 'America/Chicago' }) +
     ' CT\n\nTOP GLOBAL\n' +
     global.map(line).join('\n') +
     '\n\nTOP US\n' +
     us.map(line).join('\n') +
-    (outages.length
+    (!HIST.active && outages.length
       ? '\n\nPOWER OUTAGES: ' +
         num(outages.reduce((s, e) => s + e.props.customers_out, 0)) +
         ' customers out (' +
@@ -241,11 +249,11 @@ $('#allLayers').onclick = async () => {
   allOn = !allOn
   $('#allLayers').setAttribute('aria-checked', allOn)
   types.forEach((t) => (t.on = allOn))
+  if(HIST.active){refresh();return}
   $$('#geography .layer[role="switch"]').forEach((b) => {
     if (b.getAttribute('aria-checked') !== String(allOn)) b.click()
   })
   for (let k of Object.keys(EXTRA)) extraOn[k] = allOn
-  extraOn.conflicts = allOn
-  if (allOn) await Promise.all(Object.keys(EXTRA).filter((k) => EXTRA[k].file).map(loadExtra))
+  if (allOn) await Promise.all(Object.keys(EXTRA).filter((k) => EXTRA[k].file || EXTRA[k].routed).map(loadExtra))
   refresh()
 }

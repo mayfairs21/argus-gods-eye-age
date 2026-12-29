@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ARGUS 5.0 · Global Intelligence</title>
+    <meta name="theme-color" content="#060b13" />
+    <link rel="icon" href="assets/argus.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" as="image" href="assets/earth-night.jpg" />
+    <script defer src="assets/fflate.js"></script>
+    <script defer src="assets/icons.js"></script>
+    <script defer src="assets/satellite.min.js"></script>
+    <link rel="stylesheet" href="vendor/maplibre.css" />
+    <link rel="stylesheet" href="age4.css" /><link rel="stylesheet" href="time.css" /><link rel="stylesheet" href="analysis.css" />
+    <script defer src="vendor/supercluster.js"></script>
+    <script defer src="snapshot.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="cartography.js"></script>
+    <script defer src="feeds.js"></script>
+    <script defer src="live.js"></script>
+    <script defer src="intel.js"></script>
+    <script defer src="coverage.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="systems.js"></script>
+    <script defer src="time.js"></script><script defer src="vendor/turf.js"></script><script defer src="patterns.js"></script><script defer src="analysis.js"></script><script defer src="globe.js"></script>
+    <script defer src="layers.js"></script>
+  </head>
+  <body>
+    <header id="top">
+      <button id="home" aria-label="Argus home">
+        <img src="assets/argus.svg" alt="" />ARGUS <small>AGE 5.0</small>
+      </button>
+      <nav id="nav">
+        <button class="selected" data-screen="globe">
+          <i data-i="Earth"></i>Globe</button
+        ><button data-screen="topics">
+          <i data-i="Activity"></i>Intelligence</button
+        ><button data-screen="cams"><i data-i="Video"></i>Cameras</button
+        ><button data-screen="feeds" id="feedHub">
+          <i data-i="Radio"></i>Live feeds
+        </button>
+        <button data-screen="history" id="timeHub"><i data-i="History"></i>History</button>
+      </nav>
+      <button id="search" title="Search ARGUS (/)">
+        <i data-i="Search"></i><span>Search ARGUS</span><kbd>/</kbd>
+      </button>
+      <div id="utc" title="Coordinated Universal Time and Gallatin, Tennessee">
+        <div><span>World</span><b id="clock"></b> UTC</div>
+        <div>
+          <span>Gallatin</span><b id="central"></b> <em id="zoneId"></em>
+        </div>
+      </div>
+      <button
+        id="settings"
+        class="square"
+        aria-label="Display settings"
+        title="Display settings"
+      >
+        <i data-i="Settings"></i>
+      </button>
+      <button id="menu" class="square mobile" aria-label="Open navigation">
+        <i data-i="Menu"></i>
+      </button>
+    </header>
+    <main>
+      <div id="stage">
+        <canvas id="space"></canvas><canvas id="planet" hidden></canvas><div id="atlas" hidden></div><canvas id="streets" hidden></canvas
+        ><canvas id="precip" hidden></canvas
+        ><canvas
+          id="earth"
+          aria-label="Interactive earth. Drag to rotate, scroll to zoom, or use the arrow and plus and minus keys."
+          tabindex="0"
+        ></canvas>
+        <canvas id="flow"></canvas><div id="markers"></div>
+        <div id="tip" hidden></div>
+      </div>
+      <div id="view" class="panel group">
+        <button data-view="3" class="chosen">
+          <i data-i="Globe"></i>3D Globe</button
+        ><button data-view="2"><i data-i="Map"></i>2D Map</button>
+        <select hidden id="mapstyle" title="Basemap" aria-label="Basemap">
+          <option value="atlas">Vector atlas</option><option value="night">Night</option>
+          <option value="street">Streets</option>
+          <option value="air">US aerial</option>
+          <option value="viirs">VIIRS daily</option>
+          <option value="aqua">Aqua daily</option>
+          <option value="east">GOES East</option>
+          <option value="west">GOES West</option>
+          <option value="ir">Eastern IR</option>
+        </select>
+      </div>
+      <aside class="panel" id="left">
+        <div class="heading">
+          <i data-i="Layers"></i>
+          <h2>Map layers</h2>
+          <button class="square" id="allLayers" title="Toggle all map layers on/off" role="switch" aria-checked="true"><i data-i="Layers"></i></button>
+          <button class="square" id="foldLeft" title="Collapse layers">
+            <i data-i="PanelLeftClose"></i>
+          </button>
+        </div>
+        <div id="scrollLayers">
+          <div id="labButtons"><button data-screen="history"><i data-i="History"></i>History</button><button data-screen="analysis"><i data-i="Activity"></i>Analysis<span id="matches5" hidden></span></button></div><button id="clearArea" hidden></button>
+          <div id="visuals">
+          <div class="eyebrow">Visualization</div>
+          <div class="vgroup"><button id="groups">Clusters</button><button id="dots">Points</button><button id="density">Density</button></div>
+          <button class="layer" id="wind" role="switch" aria-checked="false" style="--c:#64e8dc"><i data-i="Waves"></i>Wind field<small>GFS · 10 m</small><span class="toggle"></span></button>
+          <div id="windKey" hidden></div>
+          </div>
+          <div class="rows" id="layers"></div>
+          <button
+            class="layer"
+            style="--c: #49e1c1"
+            id="rain"
+            role="switch"
+            aria-checked="false"
+          >
+            <i data-i="Radar"></i>Weather radar<small></small
+            ><span class="toggle"></span>
+          </button>
+        <div id="geography">
+          <button
+            id="topics"
+            data-screen="topics"
+            class="layer"
+            style="--c: #4dddf7"
+          >
+            <i data-i="Database"></i>Data layers<small>Explore</small
+            ><i data-i="ChevronRight"></i>
+          </button>
+          <button id="bounds" class="layer" style="--c: #94c9ff">
+            <i data-i="Map"></i>Boundaries<small id="boundsCount"></small
+            ><i data-i="ChevronRight"></i>
+          </button>
+          <button
+            class="layer"
+            style="--c: #ffcf58"
+            id="cellTowers"
+            role="switch"
+            aria-checked="false"
+            title="Cell phone towers (FCC)"
+          >
+            <i data-i="RadioTower"></i>Cell towers<small id="cellCount"></small
+            ><span class="toggle"></span>
+          </button>
+          <button
+            class="layer"
+            style="--c: #ffd60a"
+            id="powerOutages"
+            role="switch"
+            aria-checked="false"
+            title="Nationwide power outages by county (MassOutage.com; ODIN fallback)"
+          >
+            <i data-i="Zap"></i>Power outages<small id="powerCount"></small
+            ><span class="toggle"></span>
+          </button>
+          <div class="eyebrow" style="margin-top:12px">Snapshot layers</div><button class="layer" style="--c: #42d6ff" id="lyr-aircraft" role="switch" aria-checked="false" title="Archived aircraft positions">
+            <i data-i="Plane"></i>Aircraft<small id="cnt-aircraft"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #2ee6bf" id="lyr-ships" role="switch" aria-checked="false" title="Vessel positions (AIS archive)">
+            <i data-i="Ship"></i>Ships<small id="cnt-ships"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #f472b6" id="lyr-cameras" role="switch" aria-checked="false" title="Public agency cameras — click a dot">
+            <i data-i="Video"></i>Cameras<small id="cnt-cameras"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #fb923c" id="lyr-flock" role="switch" aria-checked="false" title="Flock Safety license-plate readers (OpenStreetMap)">
+            <i data-i="Binoculars"></i>Flock ALPR<small id="cnt-flock"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #facc15" id="lyr-lightning" role="switch" aria-checked="false" title="GOES GLM lightning snapshot">
+            <i data-i="CloudLightning"></i>Lightning<small id="cnt-lightning"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #38bdf8" id="lyr-gauges" role="switch" aria-checked="false" title="USGS stream gauges nationwide">
+            <i data-i="Gauge"></i>River gauges<small id="cnt-gauges"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #ff6b35" id="lyr-perimeters" role="switch" aria-checked="false" title="NIFC/WFIGS wildfire perimeters">
+            <i data-i="Flame"></i>Fire perimeters<small id="cnt-perimeters"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #e879f9" id="lyr-gpsjam" role="switch" aria-checked="false" title="GPS interference % by area (gpsjam.org)">
+            <i data-i="Radio"></i>GPS jamming<small id="cnt-gpsjam"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #ef4444" id="lyr-conflicts" role="switch" aria-checked="false" title="Ukraine front line (DeepStateMap) + UCDP conflict events + NASA FIRMS thermal + military aircraft (adsb.lol) + GDELT conflict news">
+            <i data-i="Crosshair"></i>Conflicts<small id="cnt-conflicts"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #a3e635" id="lyr-disease" role="switch" aria-checked="false" title="Disease outbreaks (WHO, CDC, ECDC, PAHO)">
+            <i data-i="HeartPulse"></i>Disease &amp; outbreaks<small id="cnt-disease"></small><span class="toggle"></span>
+          </button>
+          <button class="layer" style="--c: #7CFC00" id="issPasses" title="ISS passes over Gallatin, TN">
+            <i data-i="Satellite"></i>ISS passes<small>Gallatin</small>
+          </button>
+          <button class="layer" style="--c: #e5edff" id="dailyBrief" title="Top global + US brief from current data">
+            <i data-i="Newspaper"></i>Daily brief<small>Copy</small>
+          </button>
+        </div>
+        </div><div id="layerFoot">
+          <button id="custom">
+            <i data-i="SlidersHorizontal"></i>Layer settings
+          </button>
+        </div>
+      </aside>
+      <button class="panel raise" id="openLeft" hidden title="Open layers">
+        <i data-i="Layers"></i><span>Layers</span>
+      </button>
+      <aside class="panel" id="right">
+        <div class="heading">
+          <i data-i="Activity"></i>
+          <h2>Intel feed</h2>
+          <button class="square" id="filters" title="Filter feed">
+            <i data-i="ListFilter"></i></button
+          ><button class="square" id="foldRight" title="Collapse feed">
+            <i data-i="PanelRightClose"></i>
+          </button>
+        </div>
+        <div id="modeStrip">
+          <button id="liveMode">Live</button
+          ><button id="archiveMode">Archive</button
+          ><button id="health" data-screen="feeds">Feeds</button>
+        </div>
+        <div id="origin"></div><div class="tabs" id="tabs">
+          <button data-feed="high" class="current">Highlights</button
+          ><button data-feed="new">Latest</button
+          ><button data-feed="saved"><i data-i="Bookmark"></i>Saved</button>
+        </div>
+        <div id="feed"></div>
+        <button id="all" data-screen="intel">
+          <i data-i="List"></i>View all events
+        </button>
+      </aside>
+      <button class="panel raise" id="openRight" hidden title="Open feed">
+        <i data-i="Activity"></i><span>Intel feed</span>
+      </button>
+      <div id="drawTools" class="panel" hidden><span id="pointCount"></span><button id="undoArea">Undo</button><button id="endArea">Save area</button><button id="cancelArea">Cancel</button></div>
+      <div id="replayTools" class="panel" hidden>
+        <button id="graph5" hidden>Evidence</button><button data-screen="history" id="histEdit">Edit window</button>
+        <button id="rewind" title="Step back one hour">−1h</button>
+        <button id="forward" title="Step forward one hour">+1h</button>
+        <button id="exitTime">Exit replay</button></div>
+      <div id="sceneStrip" class="panel">
+        <button id="light" title="Change lighting">Solar</button>
+        <button id="spin" title="Toggle Earth rotation" aria-pressed="false"><i data-i="Play"></i>Rotate</button>
+        <button id="system" title="System health and recovery">Status</button>
+      </div>
+      <div id="mapTools">
+        <div class="panel">
+          <button data-tool="plus" title="Zoom in"><i data-i="Plus"></i></button
+          ><button data-tool="minus" title="Zoom out">
+            <i data-i="Minus"></i>
+          </button>
+        </div>
+        <div class="panel">
+          <button data-tool="reset" title="Reset view">
+            <i data-i="LocateFixed"></i></button
+          ><button data-tool="focus" title="Focus mode (F)">
+            <i data-i="Maximize"></i>
+          </button>
+        </div>
+      </div>
+      <div id="locator">
+        <button class="panel" id="regions">
+          <i data-i="MapPin"></i><span id="region">Global view</span
+          ><i data-i="ChevronDown"></i>
+        </button>
+        <div id="areaName"></div>
+        <div id="coords"></div>
+      </div>
+      <div id="radarBar" class="panel" hidden>
+        <div class="weatherTop">
+          <button id="radarTime" title="Radar options" aria-expanded="false">
+            <i data-i="Radar"></i><span id="radarText">Connecting…</span
+            ><i data-i="SlidersHorizontal"></i>
+          </button>
+          <button id="radarExit" class="square" title="Turn radar off">
+            <i data-i="X"></i>
+          </button>
+        </div>
+        <div id="wxTabs" aria-label="Radar products">
+          <button data-wx="past">U.S. radar</button
+          ><button data-wx="future">Forecast</button
+          ><button data-wx="total">Totals</button
+          ><button data-wx="world">Global</button>
+        </div>
+        <div id="wxRanges"></div>
+        <div id="radarControls" hidden>
+          <button id="loop" class="square" title="Play radar">
+            <i data-i="Play"></i>
+          </button>
+          <button id="wxPrev" class="square" title="Previous radar frame">
+            <i data-i="ChevronLeft"></i>
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="12"
+            aria-label="Weather radar frame"
+            id="radarStep"
+          />
+          <button id="wxNext" class="square" title="Next radar frame">
+            <i data-i="ChevronRight"></i>
+          </button>
+          <button id="latest" title="Return to latest radar">Latest</button>
+        </div>
+        <div id="wxNote" role="status"></div>
+        <img
+          id="wxLegend"
+          hidden
+          alt="Precipitation scale from Iowa Environmental Mesonet"
+        />
+        <div id="weatherInfo" hidden>
+          <label
+            >Opacity<input
+              type="range"
+              min="15"
+              max="100"
+              id="opacity"
+              value="80"
+          /></label>
+          <label
+            >Playback speed<select id="wxSpeed">
+              <option value="1600">Slow</option>
+              <option value="850" selected>Normal</option>
+              <option value="430">Fast</option>
+            </select></label
+          >
+          <p id="wxExplain"></p>
+          <button class="btn" id="retryRadar">Refresh radar</button>
+        </div>
+        <a
+          href="https://mesonet.agron.iastate.edu/ogc/"
+          id="wxCredit"
+          target="_blank"
+          rel="noopener"
+          >Iowa Environmental Mesonet</a
+        >
+      </div>
+      <div id="footMap" hidden>
+        <span id="zoomLabel"></span><span id="barScale"></span
+        ><span id="credit"></span>
+      </div>
+      <button id="mapNotice" hidden title="Retry map tiles"></button>
+      <button hidden id="auroraKey" data-screen="space"></button>
+      <div id="loader">Opening ARGUS…</div>
+      <section id="timeline" class="panel">
+        <div id="topicBar"></div>
+        <div id="transport">
+          <button id="play" title="Play time window">
+            <i data-i="Play"></i></button
+          ><button id="speed" title="Change playback speed">1×</button>
+        </div>
+        <div id="graph">
+          <canvas id="hist"></canvas>
+          <div id="times"></div>
+          <input
+            type="range"
+            id="scrub"
+            title="Scrub the selected time window"
+            aria-label="Replay time"
+            min="0"
+            max="1000"
+            value="1000"
+          />
+          <div id="needle"></div>
+        </div>
+        <div id="timeEnd">
+          <div id="ranges" class="group">
+            <button data-range="1">1H</button
+            ><button data-range="6" class="chosen">6H</button
+            ><button data-range="24">24H</button
+            ><button data-range="168">7D</button>
+          </div>
+          <button id="stamp" title="Return to snapshot time"></button>
+        </div>
+      </section>
+    </main>
+    <dialog id="modal">
+      <div class="heading">
+        <h2 id="dialogTitle"></h2>
+        <button class="square" id="close" title="Close (Esc)">
+          <i data-i="X"></i>
+        </button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

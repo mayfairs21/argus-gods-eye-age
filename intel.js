@@ -108,13 +108,17 @@ archiveTopic(
   'Navigation',
   'maritime_event maritime_warning maritime_anomaly',
 )
-archiveTopic(
-  'unrest',
-  'Fights & protests',
-  'Flag',
-  'conflict_event conflict protest',
-  'Reports of conflict and public demonstrations vary in accuracy and geographic precision.',
-)
+const routedKeys=Object.keys(ROUTE.labels)
+const routedIcons=['Crosshair','ShieldAlert','Flag','Search']
+for(const [i,k] of routedKeys.entries()){
+  const note='Automated topic classification from available text and actor evidence. Inspect the original source. Places may reflect a mention rather than the event location.'
+  archiveTopic('arch-'+k,ROUTE.labels[k],routedIcons[i],k,note)
+  registerTopic('snapshot-'+k,ROUTE.labels[k]+' · map sources',routedIcons[i],note,async()=>{
+    await loadReports()
+    if(!routedLoad)throw Error('Incomplete map sources')
+    return AGE[k]
+  },null,'','Snapshot')
+}
 archiveTopic(
   'radiation',
   'Radiation readings',
@@ -122,7 +126,7 @@ archiveTopic(
   'radiation_sensor radiation_sensor_live',
   'Check the capture time and unit in Source fields. Counts per minute and dose rates are different measures.',
 )
-archiveTopic('news', 'Headlines', 'Newspaper', 'news security_story')
+registerTopic('news','Headlines','Newspaper','All source headlines, including reassigned topics.',()=>archiveList.filter(e=>['news','security_story'].includes(e.props?.source_category||e.category)),null,'','Drive')
 archiveTopic(
   'social',
   'Online chatter',
@@ -202,6 +206,7 @@ const newRecord = (
     severity: 1,
     country: '',
   }
+  if(category==='headline')return bindEvent(e)
   e.q = [title, city, source, category, ...Object.values(props)]
     .join(' ')
     .toLowerCase()
@@ -218,6 +223,9 @@ function topicAttribution(e) {
       ? 'Dated reference · collected 27 Dec 2026'
       : 'On demand · ' + t.title
     : archiveNote())
+  if(t?.kind==='Snapshot')note='Saved map sources · '+t.title
+  if(e.historical)note='Recorded observation · '+e.source+' · '+both(e.ts,true)
+  if(e.props?.routing_reason)note+=' · Automatic classification · '+e.props.routing_reason+'. Verify with the source.'
   if (e.category === 'sanctioned_vessel')
     note += ' ' + topics.shadow.description
   if (e.category === 'wanted_biometric')
@@ -766,67 +774,29 @@ async function gdText(path, zip = false) {
   if (!csv) throw Error('Missing event data')
   return new TextDecoder().decode(csv)
 }
-registerTopic(
-  'conflicts',
-  'Fights & demonstrations',
-  'Flag',
-  'Latest GDELT news batch. Automated event codes and approximate places can be wrong. Times indicate ingestion. Check the article and event date.',
-  async () => {
-    const batch = (await gdText('lastupdate.txt')).match(
-      /(\d{14})\.export\.CSV\.zip/,
-    )?.[1]
-    if (!batch) throw Error('Missing batch')
-    const labels = {
-      14: 'Protest',
-      18: 'Assault',
-      19: 'Fight',
-      20: 'Mass violence',
-    }
-    const rows = []
-    const time =
-      Date.UTC(
-        +batch.slice(0, 4),
-        batch.slice(4, 6) - 1,
-        +batch.slice(6, 8),
-        +batch.slice(8, 10),
-        +batch.slice(10, 12),
-      ) / 1000
-    for (const line of (await gdText(batch + '.export.CSV.zip', true)).split(
-      '\n',
-    )) {
-      const p = line.trim().split('\t'),
-        label = labels[p[28]]
-      if (!label || p.length < 61) continue
-      const point =
-        p[56] && p[57] && Math.abs(+p[56]) <= 90 && Math.abs(+p[57]) <= 180
-      rows.push(
-        newRecord(
-          'conflicts',
-          p[0],
-          p[28] === '14' ? 'protest' : 'conflict_event',
-          7,
-          label + ' report · ' + (p[52] || p[6] || 'Location unknown'),
-          'GDELT Events 2.0',
-          time,
-          {
-            event_day: p[1],
-            cameo_code: p[26],
-            actor: p[6],
-            second_actor: p[16],
-            article: p[60],
-          },
-          point ? +p[56] : null,
-          point ? +p[57] : null,
-          p[52],
-          p[60].replace(/^http:/, 'https:'),
-        ),
-      )
-    }
-    return rows
-  },
-  null,
-  'https://www.gdeltproject.org/',
-)
+let latestGdelt
+async function fetchReports(){
+  const batch=(await gdText('lastupdate.txt')).match(/(\d{14})\.export\.CSV\.zip/)?.[1]
+  if(!batch)throw Error('Missing batch')
+  if(latestGdelt?.batch===batch)return latestGdelt.rows
+  const time=Date.UTC(+batch.slice(0,4),batch.slice(4,6)-1,+batch.slice(6,8),+batch.slice(8,10),+batch.slice(10,12))/1000
+  const rows=[]
+  for(const line of (await gdText(batch+'.export.CSV.zip',true)).split('\n')){
+    const p=line.split('\t')
+    if(p.length<61||!['3','4'].includes(p[29]))continue
+    const point=p[56]&&p[57]&&Math.abs(+p[56])<=90&&Math.abs(+p[57])<=180
+    const e=newRecord('reports',p[0],'gdelt_report',7,'GDELT report · '+(p[52]||'Unknown place'),'GDELT Events 2.0',time,
+      {event_day:p[1],cameo_code:p[26],root:p[28],actor:p[6],second_actor:p[16],actor_country:p[7],second_country:p[17],
+       actor_types:[...p.slice(12,15),...p.slice(22,25)],article:p[60]},point?+p[56]:null,point?+p[57]:null,p[52],p[60].replace(/^http:/,'https:'))
+    ROUTE.apply(e);e.extra='latest-'+e.category
+    rows.push(bindEvent(e))
+  }
+  latestGdelt={batch,rows}
+  return rows
+}
+for(const [i,k] of routedKeys.entries())registerTopic('latest-'+k,ROUTE.labels[k]+' · latest',routedIcons[i],
+ 'GDELT news batch. The topic is inferred from article links and available actors. Time is ingestion, places may be indirect. Verify at source.',
+ async()=>(await fetchReports()).filter(e=>e.category===k),null,'https://www.gdeltproject.org/')
 const mappedTopic = (e) => Number.isFinite(e.lat) && Number.isFinite(e.lon)
 function openTopicMap(key, list, back, focus = null) {
   const t = topics[key]
@@ -843,7 +813,7 @@ function openTopicMap(key, list, back, focus = null) {
   document.body.classList.add('topicMap')
   $('#archiveMode').setAttribute('aria-pressed', false)
   const stamp =
-    t.kind === 'Drive'
+    t.kind === 'Snapshot' ? 'Saved map sources' : t.kind === 'Drive'
       ? 'Drive · ' + date(archiveTime)
       : t.kind === 'Reference'
         ? 'Reference · 27 Dec 2026'
@@ -906,12 +876,13 @@ const topicGroups = [
   [
     'News & public reports',
     [
-      'conflicts',
+      ...routedKeys.map(k=>'latest-'+k),
       'headlines',
       'posts',
       'trends',
       'hn',
-      'unrest',
+      ...routedKeys.map(k=>'arch-'+k),
+      ...routedKeys.map(k=>'snapshot-'+k),
       'news',
       'social',
       'radiation',
@@ -947,7 +918,7 @@ function intelligence() {
       archive = t.kind === 'Drive'
     const subtitle = archive
       ? 'Drive · ' + num(t.load().length)
-      : t.kind === 'Reference'
+      : t.kind === 'Snapshot' ? 'Saved map sources' : t.kind === 'Reference'
         ? '27 Dec 2026'
         : topicResults.has(key)
           ? 'View last request'
@@ -966,13 +937,13 @@ function intelligence() {
       '</small></span></button>'
     )
   }
-  const inventory = Object.entries(stats.by_category || {})
+  const inventory = Object.entries({...Object.fromEntries(routedKeys.map(k=>[k,0])),...stats.by_category})
     .map(([k, total]) => [k, total, categories.get(k) || 0])
     .sort((a, b) => b[1] - a[1])
   const summary =
     '<details class="coverage"><summary>Archive coverage · ' +
     num(stats.total) +
-    ' counted at source</summary><p class="note">The original system counted records before export. The current snapshot counts each database ID once. Supplemental streams can add rows. The report catalog also includes records without coordinates.</p><table><thead><tr><th>Category</th><th>Database</th><th>In catalog</th></tr></thead><tbody>' +
+    ' counted at source</summary><p class="note">Database counts use original source categories. Catalog counts use 6.5 classification after export. The current snapshot counts each database ID once. Supplemental streams can add rows. The report catalog also includes records without coordinates.</p><table><thead><tr><th>Category</th><th>Database</th><th>In catalog</th></tr></thead><tbody>' +
     inventory
       .map(
         ([k, n, available]) =>
@@ -998,9 +969,9 @@ function intelligence() {
       ) +
       '</div><p class="note">Browse every report date. Teal sources request data from the provider when opened. Amber records are saved copies. Use Results to return from a layer map.</p>' +
       summary +
-      '<div class="bar"><select id="originalType" aria-label="Original Drive category"><option value="">All ' +
+      '<div class="bar"><select id="originalType" aria-label="Catalog category"><option value="">All ' +
       categories.size +
-      ' original categories</option>' +
+      ' catalog categories</option>' +
       [...categories]
         .sort()
         .map(
@@ -1095,7 +1066,7 @@ async function browse(key, query = '', filter = '', offset = 0, force = false) {
           ? archiveNote() + ' '
           : remote
             ? ''
-            : 'Reference copy · 27 Dec 2026. ') + t.description,
+            : t.kind==='Snapshot'?'Saved map sources. ': 'Reference copy · 27 Dec 2026. ') + t.description,
       ) +
       '</p><div id="topicContent" aria-live="polite">Loading records…</div>',
     true,

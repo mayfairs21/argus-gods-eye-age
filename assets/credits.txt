@@ -74,3 +74,29 @@ US Treasury OFAC SDN CSV, vessel rows with selected fields
 https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV
 EPA RadNet, 2026 fixed sites Knoxville, Memphis, Nashville, latest approved sample per file
 https://www.epa.gov/radnet/radnet-csv-file-downloads
+
+ARGUS 4.0 additions
+Day texture from three-globe 2.45.7 (NASA Blue Marble)
+https://cdn.jsdelivr.net/npm/three-globe@2.45.7/example/img/earth-blue-marble.jpg
+Natural Earth 1:50m land, public domain
+https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_land.geojson
+Wind field from NOAA GFS, 10-metre U and V components on a 1-degree grid.
+See assets/wind.json for the exact model URL and analysis time.
+Snapshot source https://argus-redesigned.pages.dev/data/ retrieved 28 December 2026.
+U.S. national inventories use this origin if no local files are available.
+MapLibre GL JS 5.12.0 https://github.com/maplibre/maplibre-gl-js
+deck.gl 9.1.14 https://github.com/visgl/deck.gl
+Supercluster 8.0.1 https://github.com/mapbox/supercluster
+KDBush https://github.com/mourner/kdbush
+License notices are included in vendor/. Provider data and images retain their respective terms.
+
+AGE 4.5 history sources
+https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_month.geojson
+https://mesonet.agron.iastate.edu/geojson/lsr.geojson
+https://api.weather.gov/alerts/active?status=actual
+https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items
+https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30
+NOAA GOES GLM and MassOutage via the original ARGUS deployment. See HISTORY.md.
+
+AGE 5.0 watch geometry uses Turf.js 7.2.0, https://github.com/Turfjs/turf (MIT). See vendor/turf-LICENSE.txt.
+Local storm reports via Iowa Environmental Mesonet, https://mesonet.agron.iastate.edu/ and National Weather Service.

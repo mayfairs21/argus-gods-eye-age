@@ -4,7 +4,7 @@
 let level = 3,
   world = 2048,
   centerY = 0.5,
-  style = read('style', 'night')
+  style = read('style', 'atlas')
 const merc = (a) =>
   (1 -
     Math.asinh(Math.tan(clamp(a, -85.05112878, 85.05112878) * R)) / Math.PI) /
@@ -24,7 +24,7 @@ const road = $('#streets'),
   rain = $('#precip'),
   styleMenu = $('#mapstyle')
 if (
-  !['night', 'street', 'air', 'east', 'west', 'ir', 'viirs', 'aqua'].includes(
+  !['atlas', 'night', 'street', 'air', 'east', 'west', 'ir', 'viirs', 'aqua'].includes(
     style,
   )
 )
@@ -454,8 +454,11 @@ function paintLayer(canvas, type) {
 }
 function paintTiles() {
   if (!flat) return
+  const vector = style==='atlas' && AGE4.atlas()
+  $('#atlas').hidden = !vector
+  road.hidden=!!vector
   const aerial = style === 'air' && hasUS() && level >= 5
-  let state = paintLayer(
+  let state = vector ? {ok:1} : paintLayer(
     road,
     imagery[style] ? style : aerial ? 'air' : 'street',
   )
@@ -479,7 +482,7 @@ function paintTiles() {
   }
   set(
     '#credit',
-    imagery[style]
+    vector ? 'Natural Earth · MapLibre GL JS' : imagery[style]
       ? imageCredit()
       : aerial
         ? '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USDA · USGS The National Map</a>'
@@ -524,6 +527,8 @@ function drawLocal(c, fast) {
 }
 function mapMode(on) {
   flat = on
+  if(!on) $('#atlas').hidden=true
+  if(on) AGE4.rotate(false)
   document.body.classList.toggle('local', on)
   for (let el of [road, $('#footMap'), styleMenu]) el.hidden = !on
   $$('[data-view]').forEach((b) =>
@@ -725,13 +730,13 @@ function renderRadarStatus(state) {
   const t = frame.time
   const ago = instant() - t
   const label = {
-    past: chosen === frames.length - 1 ? 'Observed' : 'History',
+    past: HIST.active ? 'Replay · requested' : chosen === frames.length - 1 ? 'Observed' : 'History',
     future: 'Forecast',
     total: wxHours.total + 'h ending',
     world: 'Observed',
   }[wxMode]
   const stale =
-    wxMode !== 'future' &&
+    !HIST.active && wxMode !== 'future' &&
     wxMode !== 'total' &&
     chosen === frames.length - 1 &&
     ago > 1800
@@ -805,6 +810,7 @@ function switchWeather(mode) {
   updateRadar()
 }
 async function updateRadar() {
+  if(HIST.active && radarOn){HIST.sync(true);return}
   if (!radarOn || document.hidden || fetchRadar) return
   const ctl = (fetchRadar = new AbortController())
   const timeout = setTimeout(() => ctl.abort(), 15000)
@@ -893,7 +899,7 @@ function toggleRadar(v) {
   }
   if (compact()) collapse('Left', true)
   switchWeather(
-    lon >= -130 && lon <= -60 && lat >= 21 && lat <= 52 ? 'past' : 'world',
+    HIST.active ? 'past' : lon >= -130 && lon <= -60 && lat >= 21 && lat <= 52 ? 'past' : 'world',
   )
   draw()
   poll = setInterval(updateRadar, 300000)

@@ -44,9 +44,17 @@ const usDefs=[
  ['ferries','Ferry terminals','Ship','Inventory of terminals, operators and connections. The census year varies by record.'],
 ]
 const nationalMeta=new Map(),nationalCache=new Map()
+async function nationalFetch(name){
+  const local='data/us/'+name
+  const response=await fetch(local).catch(()=>null)
+  if(response?.ok&&!response.headers.get('Content-Type')?.includes('text/html'))return response
+  const remote=await fetch('https://argus-redesigned.pages.dev/'+local,{credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!remote.ok)throw Error('National inventory unavailable')
+  return remote
+}
 async function usBlock(name){
   if(!/^[a-z]+(-idx)?-[0-9a-f]{64}\.bin$/.test(name))throw Error('Invalid inventory file')
-  const r=await fetch('data/us/'+name)
+  const r=await nationalFetch(name)
   if(!r.ok)throw Error('Missing national inventory file')
   const b=new Uint8Array(await r.arrayBuffer())
   if(crypto.subtle){
@@ -57,7 +65,7 @@ async function usBlock(name){
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(fflate.gunzipSync(b)))
 }
 async function nationalRecords(key){
-  const m=await get('data/us/'+key+'.json')
+  const m=await (await nationalFetch(key+'.json')).json()
   const result=[]
   for(const [file,count] of m.index){
     const batch=await usBlock(file)
@@ -75,7 +83,7 @@ async function nationalRecords(key){
 async function fullNational(e){
   let m=nationalMeta.get(e.extra)
   if(!m){
-    m=await get('data/us/'+e.extra+'.json')
+    m=await (await nationalFetch(e.extra+'.json')).json()
     nationalMeta.set(e.extra,m)
   }
   const [file,count]=m.parts[e.part]

@@ -38,7 +38,7 @@ let liveMode = false,
   geoData = { counties: {}, stations: {} },
   ready = false,
   auroraOn = false
-const eventStyle = (e) => (e.feed ? publicTypes : archiveTypes)[e.k]
+const eventStyle = (e) => e.historical ? HIST.layers[e.k] : (e.feed ? publicTypes : archiveTypes)[e.k]
 const blocked = new Set(read('mutedFeeds', [])),
   enabled = (k) => !blocked.has(k)
 const allKeys = Object.keys(definitions),
@@ -83,7 +83,7 @@ function feedAttribution(e) {
 function savePublicItems() {
   write(
     'savedPublic',
-    [...saved].map((id) => idmap.get(id)).filter((e) => e?.feed || e?.extra),
+    [...saved].map((id) => idmap.get(id)).filter((e) => e?.historical || e?.feed || e?.extra),
   )
 }
 const activeGroups = new Set(['map', 'local', 'space', 'brief', 'coast'])
@@ -141,7 +141,7 @@ async function pull(k) {
       throw Error('Invalid format')
     if (definitions[k][2] === 'map' || k === 'sumner')
       parsed.forEach((e) => (e.fetched = instant()))
-    s.data = parsed
+    s.data = Array.isArray(parsed) && (definitions[k][2]==='map' || k==='sumner') ? distinctReports(parsed) : parsed
     s.failed = ''
     s.attempts = 0
     s.stamp = instant()
@@ -169,9 +169,11 @@ async function pull(k) {
   }
 }
 function updateHealth() {
+  MON.schedule()
   const a = allKeys.filter(enabled),
     ok = a.filter((k) => product(k)),
     busy = a.some((k) => state[k].busy)
+  AGE4.status()
   const b = $('#health')
   b.textContent = (busy ? 'Syncing ' : 'Feeds ') + ok.length + '/' + a.length
   b.classList.toggle('warn', !busy && a.length !== ok.length)
@@ -181,7 +183,7 @@ function updateHealth() {
     ' products received, including empty results'
 }
 function pollPublic(force = false) {
-  if (!ready || document.hidden) return
+  if (!ready || document.hidden || !navigator.onLine) return
   for (const k of allKeys)
     if (activeGroups.has(definitions[k][2])) scheduleFeed(k, force)
   updateHealth()
@@ -205,6 +207,8 @@ function commitPublic() {
   refresh()
 }
 function changeMode(on, temporary = false) {
+  MON.reset()
+  HIST.leave()
   if (!ready) return
   topicMode = null
   document.body.classList.remove('topicMap')
@@ -237,17 +241,24 @@ function changeMode(on, temporary = false) {
     cats = [...new Map(events.map((e) => [e.category, e.k]))].sort()
     refresh()
   }
+  AGE4.status()
   feedMode('high')
 }
 function startPublicFeeds() {
   archiveList = events
   archiveTime = until
   ready = true
-  for (const e of read('savedPublic', []))
-    if ((e?.feed || (e?.extra && topics[e.extra])) && saved.has(e.id))
-      idmap.set(e.id, e)
-  changeMode(read('liveMode', true))
-  get('assets/geocodes.json')
+  for (const e of read('savedPublic', [])){
+    if(!e||!saved.has(e.id))continue
+    if(e.historical||e.feed)idmap.set(e.id,e)
+    else if(e.extra==='conflicts'){
+      ROUTE.apply(e)
+      e.extra='latest-'+e.category
+      bindEvent(e)
+    }else if(e.extra&&topics[e.extra])bindEvent(e)
+  }
+  changeMode(read('liveMode', true),true)
+  Promise.race([get('assets/geocodes.json'),new Promise((_,reject)=>setTimeout(()=>reject(Error('Timeout')),6000))])
     .then((d) => (geoData = d))
     .catch(() => notice('County references unavailable'))
     .finally(() => pollPublic())
@@ -275,7 +286,7 @@ const imagery = {
   west: ['GOES-West_ABI_GeoColor', 7, 'West'],
   ir: ['GOES-East_ABI_Band13_Clean_Infrared', 6, 'East IR'],
 }
-const frameDate = (key) =>
+const frameDate = (key) => HIST.active ? (imagery[key][1]===9?iso(now).slice(0,10):iso(Math.floor(now/600)*600).slice(0,19)+'Z') :
   imagery[key][1] === 9
     ? iso(instant() - 86400).slice(0, 10)
     : iso(Math.floor(instant() / 600) * 600 - 7200).slice(0, 19) + 'Z'
@@ -801,7 +812,7 @@ function newsPane(tab, label, blurb) {
   }
   const cats = [...new Set(st.data.items.map(i => i.category))].sort()
   const list = st.data.items.filter(i => !st.cat || i.category === st.cat)
-  return '<p class="note">' + list.length + ' stories · ' + blurb + ', refreshed every 15 minutes.</p>' +
+  return '<p class="note">' + list.length + ' stories · ' + blurb + ' · ' + (st.data.generated ? 'Snapshot ' + both(st.data.generated,true) : 'Snapshot unavailable') + '</p>' +
     '<div class="bar"><select id="newsCat" aria-label="' + label + ' category"><option value="">All categories</option>' +
     cats.map(c => '<option' + (c === st.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
     list.map(i =>
@@ -859,7 +870,7 @@ function paintSources() {
                 ' min · ' +
                 (s.stamp
                   ? 'Last success ' + both(s.stamp, true)
-                  : 'No download yet') +
+                  : 'No download yet') + (s.failed && enabled(k) ? ' · retry ' + both(s.due) : '') +
                 '</small></div><span class="' +
                 (s.failed ? 'warn' : '') +
                 '">' +
@@ -945,7 +956,7 @@ function refreshPane() {
         (b.onclick = () => {
           const e = product('sumner').find((x) => x.id === b.dataset.localId)
           e.k = publicTypes.findIndex((t) => t.keys.includes(e.category))
-          idmap.set(e.id, e)
+          e.historical||e.feed?idmap.set(e.id,e):bindEvent(e)
           detail(e, () => openHub('local'))
         }),
     )
@@ -957,7 +968,7 @@ function refreshPane() {
             .find((x) => x.id === b.dataset.gauge)
           if (e) {
             e.k = publicTypes.findIndex((t) => t.keys.includes(e.category))
-            idmap.set(e.id, e)
+            e.historical||e.feed?idmap.set(e.id,e):bindEvent(e)
             detail(e, () => openHub('local'))
           }
         }),
@@ -1171,7 +1182,12 @@ async function fetchJSON(url) {
   for (;;) {
     if(seen.has(u.href) || u.origin!==base.origin) throw Error('Invalid pagination')
     seen.add(u.href)
-    const page = await fetchOneJSON(u.href)
+    let page
+    const localKey=location.hostname==='127.0.0.1' && !doc && allKeys.find(k=>getURL(k)===u.href)
+    if(localKey){
+      try{page=await fetchOneJSON('/local-feed/'+localKey)}
+      catch{page=await fetchOneJSON(u.href)}
+    }else page=await fetchOneJSON(u.href)
     if (page.error) throw Error('Provider error')
     if (!doc) doc=page
     if (!Array.isArray(page.features)) return doc

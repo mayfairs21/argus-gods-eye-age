@@ -1,0 +1,91 @@
+Earth night and topology textures from three-globe 2.45.7 examples (earth-night.jpg, earth-topology.png). Country geometry from Natural Earth via world-atlas v2, 1:50m. Icons from Lucide. Fonts from Fontsource (Inter, Orbitron, IBM Plex Mono). Orbit propagation by satellite.js v5. License files are included here. Data from the supplied Project ARGUS snapshot. Map labels are geographic references.
+ZIP compression by fflate 0.8.4.
+City search uses the SimpleMaps World Cities Database, https://simplemaps.com/data/world-cities via world-cities-json by Jet Set Expert. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Fields selected and labels reformatted for ARGUS.
+
+Bundled boundaries derived from 2025 US Census Bureau cartographic boundary files at 1:500,000 scale, converted to compressed coordinate deltas for this map.
+https://www.census.gov/geographies/mapping-files/2025/geo/carto-boundary-file.html
+https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_state_500k.zip
+https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_500k.zip
+https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_place_500k.zip
+
+Online map tiles © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+https://operations.osmfoundation.org/policies/tiles/
+USDA and USGS The National Map aerial imagery. https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer
+Weather data by RainViewer. https://www.rainviewer.com/ and https://www.rainviewer.com/api.html
+
+ARGUS God Eye | Public feeds
+U.S. Geological Survey Earthquake Hazards Program and Water Data APIs
+https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php
+https://api.waterdata.usgs.gov/
+NOAA and National Weather Service observations, forecasts and warning zones
+https://www.weather.gov/documentation/services-web-api
+Reference points from NWS map service layers 5, 6 and 8
+https://mapservices.weather.noaa.gov/static/rest/services/nws_reference_maps/nws_reference_map/MapServer
+Census county reference points from the 2025 Gazetteer
+https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_counties_national.zip
+NIFC WFIGS Interagency Fire Locations
+https://data-nifc.opendata.arcgis.com/
+NASA Earth Observatory Natural Event Tracker event metadata
+https://eonet.gsfc.nasa.gov/
+NASA EOSDIS Global Imagery Browse Services (GIBS), MODIS Aqua, VIIRS NOAA-20 and NOAA GOES
+https://www.earthdata.nasa.gov/platforms/earth-observation-data-and-information-system-eosdis/global-imagery-browse-services-gibs
+NOAA Space Weather Prediction Center and Center for Operational Oceanographic Products and Services
+https://services.swpc.noaa.gov/
+https://api.tidesandcurrents.noaa.gov/api/prod/
+OpenFEMA, FDA enforcement reports, Consumer Product Safety Commission, Federal Register and Treasury Fiscal Data
+https://www.fema.gov/about/openfema
+https://open.fda.gov/license/
+https://www.cpsc.gov/Recalls
+https://www.federalregister.gov/
+https://fiscaldata.treasury.gov/
+ARGUS transforms and filters data. This independent display is not endorsed by the contributing agencies. Third-party material and source links retain applicable terms.
+
+AGE 3.1 • Additional providers
+Radar history, precipitation estimates and forecast reflectivity from Iowa Environmental Mesonet / NOAA NEXRAD, MRMS and HRRR
+https://mesonet.agron.iastate.edu/ogc/
+https://mesonet.agron.iastate.edu/GIS/model.phtml
+NWS local storm reports and National Water Prediction Service OHHT1
+https://mapservices.weather.noaa.gov/vector/rest/services/obs/nws_local_storm_reports/MapServer
+https://water.noaa.gov/gauges/OHHT1
+TDOT SmartWay and Metropolitan Government of Nashville and Davidson County open data
+https://smartway.tn.gov/traffic
+https://data.nashville.gov/
+FCC ULS, Esri Communication Tower Sites and Radio Licenses (United States), HAS_CELLULAR filter
+https://www.fcc.gov/wireless/universal-licensing-system
+Fintraffic / Digitraffic, CC BY 4.0. Positions joined by MMSI and shortened for display.
+https://www.digitraffic.fi/en/marine-traffic/
+https://creativecommons.org/licenses/by/4.0/
+IMF PortWatch, daily chokepoint activity and point references
+https://portwatch.imf.org/
+GDELT Project Events 2.0, CAMEO root codes 14 and 18–20
+https://www.gdeltproject.org/
+Mastodon public trends and Algolia Hacker News Search. Linked material belongs to its respective authors.
+https://docs.joinmastodon.org/methods/trends/
+https://hn.algolia.com/api
+Elexon BMRS, demand outturn, subject to the Elexon Open Data Licence
+https://bmrs.elexon.co.uk/
+Sentinel-2 metadata from the supplied Earth Search export. Contains modified Copernicus Sentinel data (2026).
+https://earth-search.aws.element84.com/
+
+Dated US agency extracts, retrieved 27 Dec 2026. Report dates vary.
+EIA Form 930 TVA series, 168 hours with reported actual demand
+https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2026_Jul_Dec.csv
+US Treasury OFAC SDN CSV, vessel rows with selected fields
+https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV
+EPA RadNet, 2026 fixed sites Knoxville, Memphis, Nashville, latest approved sample per file
+https://www.epa.gov/radnet/radnet-csv-file-downloads
+
+ARGUS 4.0 additions
+Day texture from three-globe 2.45.7 (NASA Blue Marble)
+https://cdn.jsdelivr.net/npm/three-globe@2.45.7/example/img/earth-blue-marble.jpg
+Natural Earth 1:50m land, public domain
+https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_land.geojson
+Wind field from NOAA GFS, 10-metre U and V components on a 1-degree grid.
+See assets/wind.json for the exact model URL and analysis time.
+Snapshot source https://argus-redesigned.pages.dev/data/ retrieved 28 December 2026.
+U.S. national inventories use this origin if no local files are available.
+MapLibre GL JS 5.12.0 https://github.com/maplibre/maplibre-gl-js
+deck.gl 9.1.14 https://github.com/visgl/deck.gl
+Supercluster 8.0.1 https://github.com/mapbox/supercluster
+KDBush https://github.com/mourner/kdbush
+License notices are included in vendor/. Provider data and images retain their respective terms.

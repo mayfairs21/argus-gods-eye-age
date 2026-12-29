@@ -1,8 +1,21 @@
-ARGUS God’s Eye (AGE) | Version 6.5
+Omniscope | Version 7.1
+
+Open Area report to draw or import a study boundary. See AREA.md in the release root.
+Open Planning for Civil engineering and Business development. Choose Exercise for an offline fictional example or Public + local for selected U.S. market profiles, bridge inspections, projects and user data. Click the question mark for help. Export local edits to keep a portable copy. See PLANNING.md in the release root for field names and assumptions. Scores and forecasts support preliminary comparisons only.
+
+Open Recovery. The first view uses the archived Sumner County, Tennessee area. Choose Exercise to try all five tools with fictional data. Current desk accepts local agency files and online area queries. Look for RECOVERY.md in the distribution root for the data format and upgrade instructions.
+
+Open Map layers, Infrastructure, Data centers. Select status filters and open a marker or cluster. Search the Data center directory for a name, county or organization. Project phases can share a campus. The directory is a dated snapshot with incomplete coverage. Network listings indicate inferred operation. Attribution and terms are under Map key & sources.
+
+Use the layer search and group headings to find outages, weather, natural disasters and other topics. Military reports without a supported event location remain in Intelligence. News areas are approximate.
+
+Open Foresight, choose Counties, then a state and county. Choose Sumner County, TN to jump directly there. Timelines, Emerging Events Radar and Forecast Scorecard have county views. A gray county lacks enough history. The included forecasts are historical simulations.
+
+Zoom in to switch from globe to map. Zoom out to return to the globe. Mouse wheel, trackpad, pinching and the plus and minus controls use the same transition. Open a report for available source details, UTC and Gallatin time, location precision, copy and text download.
 
 Open Intelligence for separate military, crime, civil unrest and review categories. Open Foresight and select Learning to compare the three weather-report models.
 
-Open Stories for cinematic playback, evidence, personal briefings, and comparative imagery. Open Foresight for regional report forecasts, convergence signals, global pressure indicators, hypothetical scenarios and verification. The bundled simulation is archived. See FORESIGHT.md in the release for the update process and limits.
+Open Crime outlook, Outage monitor and Health bulletins in the layers panel. Open Foresight for regional report forecasts, convergence signals, global pressure indicators, hypothetical scenarios and verification. The bundled simulation is archived. See FORESIGHT.md in the release for the update process and limits.
 
 Open Analysis beside History to inspect possible connections, compare report volumes and manage saved watch areas. The watch list uses enabled map feeds while this page is active. History is updated by the separate recorder. See ANALYSIS.md and HISTORY.md in the release.
 
@@ -13,13 +26,13 @@ Clusters count reports with coordinates among the selected feed layers. Click a 
 
 Drag down to move the image down in 2D and 3D. Turn on Reverse vertical dragging in Display settings for the opposite direction. This preference is saved in the current browser. Horizontal dragging and wheel zoom are unchanged.
 
-Live is the default for new visitors. The Intel feed switches between automatically updated public reports and the original ARGUS archive. The map starts over North America. Pick 7D for a wider view or View all events to search the current collection. Latest-only feeds do not reconstruct past observations. The timeline uses report times within the downloaded set. Archived aircraft, ships, signals, and orbit calculations remain separate from the live feeds.
+Live is the default for new visitors. The Intel feed switches between automatically updated public reports and the original Omniscope archive. The map starts over North America. Pick 7D for a wider view or View all events to search the current collection. Latest-only feeds do not reconstruct past observations. The timeline uses report times within the downloaded set. Archived aircraft, ships, signals, and orbit calculations remain separate from the live feeds.
 
 Open Live feeds for Gallatin, Space weather, Coast, Bulletins and Sources. The Sources panel shows 32 independently fetched products, their polling intervals and local on/off controls. Retrieval time is separate from observation time. A successful response may contain zero results. Failed requests back off automatically. Refreshing stops when the page is hidden. For U.S. forecasts at another location, center the map and select U.S. map forecast in Gallatin.
 
 NASA GIBS layers are available in the 2D map selector. VIIRS and Aqua show the previous UTC day. GOES shows a frame requested about two hours behind the clock, updated in ten-minute steps. Gaps are possible. Return to Night, Streets or US aerial for close detail. Tide data, other coastal products and map-center forecasts load on demand. Observations may be delayed, preliminary or unavailable.
 
-A weather pin can be a polygon reference, first matching NWS zone or county reference point. See the full list of affected areas in the details. NASA storm trails connect reported observations, not forecasts. Wildland fire timestamps use the latest incident record update. Live priority values only control the ARGUS display. Use official services for emergency alerts. Do not rely on the map for navigation or medical decisions.
+A weather pin can be a polygon reference, first matching NWS zone or county reference point. See the full list of affected areas in the details. NASA storm trails connect reported observations, not forecasts. Wildland fire timestamps use the latest incident record update. Live priority values only control the Omniscope display. Use official services for emergency alerts. Do not rely on the map for navigation or medical decisions.
 
 The new products use direct public agency endpoints without embedded keys. Source controls and saved events stay in browser storage. Exports include the integration code and reference points. Live downloads require internet access. See assets/credits.txt and feeds.js for provenance.
 
@@ -31,7 +44,7 @@ U.S. transportation inventories cover all states collectively. Use the state fil
 
 The public safety section separates active public bulletins, agency releases, links and delayed FEMA historical records. Check the issuing agency before taking action. Provider errors and cached results appear in Snapshot source checks. Road conditions by state links to the FHWA directories.
 
-The website loads split data files from data/ and national inventories from data/us/. Serve over HTTP or HTTPS with the complete folder tree. For local installation see README.md in the release. National inventories can load on demand from the existing public ARGUS site.
+The website loads split data files from data/ and national inventories from data/us/. Serve over HTTP or HTTPS with the complete folder tree. For local installation see README.md in the release. National inventories can load on demand from the existing public Omniscope site.
 
 Points mode samples records at global scale. Counts cover records in the selected window, including records beyond the visible hemisphere. The satellite count is the size of the element catalog. Source reports, warnings and severity are as supplied, not independently verified. Country fields can indicate registry rather than position. Highlights alternate categories and prioritize severity within each. Activity bars use a logarithmic scale. Saved items and preferences stay in this browser. See assets/credits.txt for attributions.
 

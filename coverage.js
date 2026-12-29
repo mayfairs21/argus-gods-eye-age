@@ -116,7 +116,7 @@ async function exportNational(list,b){
     parts.push(new Blob(batch),']')
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}))
-    a.download='ARGUS-'+list[0].extra+'.json'
+    a.download='Omniscope-'+list[0].extra+'.json'
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   }catch(err){notice('Export stopped. A complete inventory could not be verified.')}

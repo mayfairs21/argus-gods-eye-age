@@ -548,7 +548,24 @@ function localMove(a, b, z) {
   centerY = merc(lat)
   zoom = world / (TAU * radius)
 }
+// Convert Mercator pixels to the same center scale used on entry.
+// The two thresholds prevent trackpad jitter at the projection boundary.
+const enterGlobeScale = 2.2, leaveMapScale = 1.78
+function globeScale(z,a){
+  return 256 * 2 ** z * Math.max(.25,Math.cos(a*R)) / (TAU * Math.max(1,radius))
+}
+function returnToGlobe(scale,a,b){
+  if(flat)mapMode(false)
+  lat=clamp(a,-89,89); lon=wrap(b)
+  zoom=clamp(scale,.65,leaveMapScale)
+  $('#region').textContent='Global view'
+  $('#tip').hidden=true
+}
 function mapZoom(f, x = cx, y = cy) {
+  if(flat && f<1){
+    const scale=globeScale(level,lat)*f
+    if(scale<=leaveMapScale || level+Math.log2(f)<=1)return returnToGlobe(scale,lat,lon)
+  }
   let anchor = inverse(x, y) || [lat, lon]
   if (!flat) {
     const z = Math.log2(
@@ -556,6 +573,7 @@ function mapZoom(f, x = cx, y = cy) {
     )
     mapMode(true)
     level = z
+    $('#region').textContent='Map view'
   } else level += Math.log2(f)
   level = clamp(level, 1, 19)
   world = 256 * 2 ** level

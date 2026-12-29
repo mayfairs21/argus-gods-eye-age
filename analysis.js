@@ -84,6 +84,16 @@ const MON=(()=>{
   }
   $('#cancelArea').onclick=()=>{stopDrawing();open('watch')}
   $('#undoArea').onclick=()=>{draft.ring.pop();redraw()}
+  function sendArea(a){
+    if(a.ring&&a.ring.length<3)return notice('Add at least three points')
+    try{
+      const zone=Patterns.shape(a),box=turf.bbox(zone)
+      if(box[2]-box[0]>=180||turf.kinks(zone).features.length||turf.area(zone)<1)return notice('Draw a simple outline without crossings or the date line')
+      sessionStorage.setItem('omniscope.area.watch',JSON.stringify({zone,name:a.name}))
+      location.href='area.html?boundary=watch'
+    }catch{notice('Cannot transfer this area. Check the shape and browser storage.')}
+  }
+  $('#reportDraft').onclick=()=>sendArea(draft)
   $('#endArea').onclick=()=>{
     const a=draft
     if(a.ring.length<3)return notice('Add at least three points')
@@ -101,7 +111,7 @@ const MON=(()=>{
       areas.map((a,i)=>{
         const records=matches.get(a.id),count=records.filter(e=>!seen.has(key(a,e))).length
         return '<section class="mWatch"><div class="mHead"><b>'+esc(a.name)+'</b><span>'+(a.paused?'Paused':num(records.length)+' matches · '+num(count)+' new')+'</span></div><p>'+esc(kinds[a.kind])+' · '+(a.ring?a.ring.length+' vertices':a.km+' km radius')+' · '+coord(a.lat,a.lon)+' · priority ≥ '+a.minimum+'</p><div class="mHead">'+
-          (records.length?actions('read'+i,'Review'):'')+(a.paused?'':actions('view'+i,'Live map'))+actions('look'+i,'Analyze history')+actions('pause'+i,a.paused?'Resume':'Pause')+actions('del'+i,'Remove')+'</div></section>'
+          (records.length?actions('read'+i,'Review'):'')+(a.paused?'':actions('view'+i,'Live map'))+actions('study'+i,'Area report')+actions('look'+i,'Analyze history')+actions('pause'+i,a.paused?'Resume':'Pause')+actions('del'+i,'Remove')+'</div></section>'
       }).join('')+
       '<section class="mWatch"><b>New watch area</b><div class="mForm"><label>Name<input id="aName" maxlength="55" placeholder="Area name"></label><label>Center<select id="aCenter">'+centers.map((a,i)=>'<option value="'+i+'">'+a[2]+'</option>').join('')+'</select></label><label>Radius in km<input type="number" id="aRadius" min="1" max="2000" value="60"></label><label>Live feed<select id="aKind">'+Object.entries(kinds).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Min. priority<select id="aMin">'+[0,3,5,7,9].map(v=>'<option>'+v+'</option>').join('')+'</select></label></div><div class="mHead">'+actions('aCircle','Save circle')+actions('aDraw','Draw polygon')+(areas.length?actions('aExport','Export GeoJSON'):'')+'</div><p>Draw uses the current map. Pan or zoom as needed. Your areas and review status stay in this browser.</p></section>')
     const snapshot=new Map(matches)
@@ -120,13 +130,14 @@ const MON=(()=>{
         $('#clearArea').hidden=false;$('#clearArea').textContent='× Clear area · '+a.name
         publicTypes.forEach(t=>t.on=true);refresh();fly(a.lat,a.lon,zoomFor(a.km),a.name)
       }
+      $('#study'+i).onclick=()=>sendArea(a)
       $('#look'+i).onclick=()=>{scope=a.id;open('links')}
       $('#pause'+i).onclick=()=>{a.paused=!a.paused;reset();refresh();persist()}
       $('#del'+i).onclick=()=>{if(confirm('Remove '+a.name+'?')){if(scope===a.id)scope='';areas.splice(i,1);reset();refresh();persist()}}
     })
     if(areas.length)$('#aExport').onclick=()=>{
       const features=areas.map(({path,ring,...a},i)=>({...Patterns.shape(areas[i]),properties:a}))
-      download(turf.featureCollection(features),'ARGUS-areas.geojson')
+      download(turf.featureCollection(features),'Omniscope-areas.geojson')
     }
     function add(polygon){
       const [y,x,title]=centers[+$('#aCenter').value],km=+$('#aRadius').value
@@ -189,7 +200,7 @@ const MON=(()=>{
       detail(records[+r.dataset.row],()=>evidence(g,back,watch,mark,pos))
     }
     $('#mBack').onclick=back
-    $('#mData').onclick=()=>download({...g,records:records.map(({q,k,rec,...e})=>e)},'ARGUS-evidence-'+HIST.day(start)+'.json')
+    $('#mData').onclick=()=>download({...g,records:records.map(({q,k,rec,...e})=>e)},'Omniscope-evidence-'+HIST.day(start)+'.json')
     if(watch){$('#mMark').onclick=()=>{mark();back()};return}
     function map(play){
       const points=records.filter(e=>Number.isFinite(e.lon)&&Number.isFinite(e.lat))
@@ -210,10 +221,10 @@ const MON=(()=>{
     $('#mReplay').onclick=()=>map(true)
   }
   async function open(mode=tab,offset=0){
-    if(!ready)return notice('Wait for ARGUS to finish loading')
+    if(!ready)return notice('Wait for Omniscope to finish loading')
     if(draft)stopDrawing()
     tab=mode
-    show('Analysis · AGE 6.5','<div class="mDesk chronicle"><div class="mHead mTabs">'+
+    show('Analysis · Omniscope 7.1','<div class="mDesk chronicle"><div class="mHead mTabs">'+
       [['links','Connections'],['counts','Anomalies'],['watch','Watch areas']].map(([k,name])=>'<button data-tab5="'+k+'" aria-pressed="'+(tab===k)+'">'+name+'</button>').join('')+
       (tab==='watch'?'':'<select aria-label="History area" id="mScope"><option value="">All locations</option>'+areas.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===scope?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>')+
       '</div><div id="mOut">Checking history…</div></div>',true)

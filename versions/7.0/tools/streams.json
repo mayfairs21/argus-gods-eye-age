@@ -1,0 +1,156 @@
+[
+ [
+  "mta",
+  "Transport",
+  "MTA · NYC subway",
+  "gtfs",
+  "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json"
+ ],
+ [
+  "mta3",
+  "Transport",
+  "MTA · Long Island",
+  "gtfs",
+  "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Flirr-alerts.json"
+ ],
+ [
+  "mta4",
+  "Transport",
+  "MTA · Metro-North",
+  "gtfs",
+  "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fmnr-alerts.json"
+ ],
+ [
+  "mbta",
+  "Transport",
+  "MBTA · Boston",
+  "gtfs",
+  "https://cdn.mbta.com/realtime/Alerts.json"
+ ],
+ [
+  "ct",
+  "Transport",
+  "CTtransit · Connecticut",
+  "gtfs",
+  "https://cttprdtmgtfs.ctttrpcloud.com/TMGTFSRealTimeWebService/Alert/Alerts.json"
+ ],
+ [
+  "tube",
+  "Transport",
+  "TfL · London Tube",
+  "tfl",
+  "https://api.tfl.gov.uk/line/mode/tube/status"
+ ],
+ [
+  "tflbus",
+  "Transport",
+  "TfL · London buses",
+  "tfl",
+  "https://api.tfl.gov.uk/line/mode/bus/status"
+ ],
+ [
+  "hsl",
+  "Transport",
+  "HSL · Helsinki vehicle sample",
+  "hsl",
+  "https://digitransit.fi/en/developers/apis/5-realtime-api/vehicle-positions/high-frequency-positioning/"
+ ],
+ [
+  "nystatus",
+  "Transport",
+  "Citi Bike · New York",
+  "gbfs",
+  "https://gbfs.lyft.com/gbfs/1.1/bkn/en/station_status.json"
+ ],
+ [
+  "outbreak",
+  "Health",
+  "ENCLAI · unverified regional signals",
+  "outbreak",
+  "https://enclai.net/api/public/event-clusters?days=7"
+ ],
+ [
+  "qc",
+  "Health",
+  "Québec · ER occupancy",
+  "qc",
+  "https://sante.handled.tools/api/now"
+ ],
+ [
+  "inc",
+  "Infrastructure",
+  "GeoCables · cable incidents",
+  "inc",
+  "https://geocables.com/api/v1/incidents"
+ ],
+ [
+  "quake",
+  "Earth",
+  "EMSC · earthquakes",
+  "quake",
+  "https://www.seismicportal.eu/fdsnws/event/1/query?format=json"
+ ],
+ [
+  "coin",
+  "Markets",
+  "Coinranking · BTC",
+  "coin",
+  "https://api.coinranking.com/v2/coin/Qwsogvtv82FCd"
+ ],
+ [
+  "cp",
+  "Markets",
+  "CoinPaprika · BTC",
+  "cp",
+  "https://api.coinpaprika.com/v1/tickers/btc-bitcoin"
+ ],
+ [
+  "cp2",
+  "Markets",
+  "CoinPaprika · ETH",
+  "cp",
+  "https://api.coinpaprika.com/v1/tickers/eth-ethereum"
+ ],
+ [
+  "cb",
+  "Markets",
+  "Coinbase · BTC",
+  "cb",
+  "https://api.coinbase.com/v2/prices/BTC-USD/spot"
+ ],
+ [
+  "bin",
+  "Markets",
+  "Binance · BTC",
+  "bin",
+  "https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT"
+ ],
+ [
+  "bineth",
+  "Markets",
+  "Binance · ETH",
+  "bin",
+  "https://data-api.binance.vision/api/v3/ticker/24hr?symbol=ETHUSDT"
+ ],
+ [
+  "coincheck",
+  "Markets",
+  "Coincheck · BTC",
+  "cc",
+  "https://coincheck.com/api/ticker"
+ ],
+ [
+  "hn2",
+  "Technology",
+  "Hacker News · latest submissions",
+  "hn",
+  "https://hn.algolia.com/api/v1/search_by_date?tags=story"
+ ],
+ [
+  "openf",
+  "Events",
+  "OpenF1 · latest meeting",
+  "openf",
+  "https://api.openf1.org/v1/sessions?meeting_key=latest"
+ ]
+]

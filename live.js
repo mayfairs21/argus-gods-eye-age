@@ -1,7 +1,6 @@
 'use strict'
 const archiveTypes = types,
   publicTypes = [
-    ['Airport weather', 'TowerControl', '#59defa', 'airport_weather'],
     ['Satellites & Footprints', 'Satellite', '#bb95ff', 'satellite'],
     ['Fire reports', 'Flame', '#ff984e', 'prescribed_fire fire_report'],
     [
@@ -11,7 +10,7 @@ const archiveTypes = types,
       'natural_event sea_ice volcano',
     ],
     [
-      'Waterways',
+      'River gauges',
       'Waves',
       '#2ee6bf',
       'river_usgswater river_temp river_waterp river_discharge marine_alert',
@@ -24,8 +23,9 @@ const archiveTypes = types,
     icon,
     c,
     keys: keys.split(' '),
-    on: true,
+    on: false,
   }))
+const gaugesLive=publicTypes.find(t=>t.keys.includes('river_usgswater'))
 Object.assign(tags, {
   river_usgswater: 'Gauge height',
   river_temp: 'Water temperature',
@@ -150,6 +150,7 @@ async function pull(k) {
 }
 function updateHealth() {
   MON.schedule()
+  status812()
   const a = allKeys.filter(enabled),
     ok = a.filter((k) => product(k)),
     busy = a.some((k) => state[k].busy)
@@ -169,17 +170,26 @@ function pollPublic(force = false) {
   updateHealth()
 }
 function commitPublic() {
-  if (!liveMode || !ready || playing || portion !== 1) return
+  if(!ready||playing||portion!==1||topicMode||HIST.active)return
+  if(!liveMode&&!waiting812)return
+  const now812=Math.floor(instant())
+  const current=keysFor('map').flatMap(k=>product(k)||[]).filter(e=>
+    e?.category && Number.isFinite(e.ts) && (!e.props?.expires || stampUTC(e.props.expires)>now812)
+    && (!e.category.startsWith('river_') || e.ts>now812-86400))
+  const recent=current.some(e=>e.ts<=now812 && e.ts>=now812-86400)
+  if(!liveMode){
+    if(recent&&waiting812){waiting812=false;changeMode(true,true)}
+    else status812()
+    return
+  }
+  if(!recent && archiveList.length){
+    waiting812=true
+    changeMode(false,true)
+    return
+  }
   until = Math.floor(instant())
   for (const e of events) if (e.feed && !saved.has(e.id)) idmap.delete(e.id)
-  events = keysFor('map')
-    .flatMap((k) => product(k) || [])
-    .filter(
-      (e) =>
-        (!e.props.expires || stampUTC(e.props.expires) > until) &&
-        (!e.category.startsWith('river_') || e.ts > until - 86400),
-    )
-    .map(bindEvent)
+  events = current.map(bindEvent)
     .sort((a, b) => b.ts - a.ts)
   if (selected?.feed)
     selected = events.find((e) => e.id === selected.id) || null
@@ -187,6 +197,7 @@ function commitPublic() {
   refresh()
 }
 function changeMode(on, temporary = false) {
+  if(!temporary||on)waiting812=false
   MON.reset()
   HIST.leave()
   if (!ready) return
@@ -214,7 +225,7 @@ function changeMode(on, temporary = false) {
   $$('[data-range]').forEach((b) =>
     b.classList.toggle('chosen', Number(b.dataset.range) === span),
   )
-  if (on) commitPublic()
+  if (on) {commitPublic();if(!liveMode)return}
   else {
     events = archiveList
     until = archiveTime
@@ -227,9 +238,11 @@ function changeMode(on, temporary = false) {
 function startPublicFeeds() {
   archiveList = events
   archiveTime = until
+  starter812()
   ready = true
   for (const e of read('savedPublic', [])){
-    if(!e||!saved.has(e.id))continue
+    if(!e||!saved.has(e.id)||e.category==='airport_weather'||e.extra==='airports')continue
+    if(e.feed)e.k=publicTypes.findIndex(t=>t.keys.includes(e.category))
     if(e.historical||e.feed||e.monitorLayer||e.overlay||e.category==='power_outage')idmap.set(e.id,e)
     else if(e.extra==='conflicts'){
       ROUTE.apply(e)
@@ -256,7 +269,7 @@ function startPublicFeeds() {
     }
   })
 }
-$('#liveMode').onclick = () => changeMode(true)
+$('#liveMode').onclick = () => {changeMode(true);pollPublic(true)}
 $('#archiveMode').onclick = () => changeMode(false)
 $('#stamp').addEventListener('click', () => commitPublic())
 const imagery = {
@@ -343,7 +356,7 @@ function openHub(tab = 'local') {
   hubTab = tab
   show(
     'Omniscope  /  Live feeds',
-    '<div id="hubTabs">' +
+    window.liveFeedTabs('text') + '<div id="hubTabs">' +
       Object.entries(panes)
         .map(
           ([k, v]) =>
@@ -359,6 +372,7 @@ function openHub(tab = 'local') {
       '</div><section id="publicPane"></section>',
     true,
   )
+  window.wireLiveFeedTabs()
   $$('[data-hub]').forEach((b) => (b.onclick = () => openHub(b.dataset.hub)))
   refreshPane()
 }
@@ -434,8 +448,7 @@ const mapAction = (key, icon, label) =>
   '</button>'
 const smallHeading = (label) => '<h3 class="section">' + esc(label) + '</h3>'
 function localPane() {
-  const obs = product('obs1')?.[0],
-    warnings = product('sumner'),
+  const warnings = product('sumner'),
     daily = product('forecast') || [],
     hourly = (product('hourly') || [])
       .filter((e) => stampUTC(e.endTime) > instant())
@@ -448,19 +461,10 @@ function localPane() {
     .slice(0, 6)
   return (
     '<div class="localHero"><div><span>GALLATIN &nbsp; / &nbsp; TENNESSEE</span><strong>' +
-    esc(obs?.title || unavailable('obs1')) +
-    '</strong><div>Music City Executive Airport</div>' +
-    markTime(obs?.ts) +
-    '</div>' +
-    '<div class="rightNow">' +
-    svg('Wind') +
-    '<b>' +
-    esc(obs?.props.wind || '—') +
-    '</b> Wind<br>' +
-    svg('CloudRain') +
-    '<b>' +
-    (obs?.props.humidity_percent ?? '—') +
-    '%</b> Humidity</div></div>' +
+    esc(hourly[0]?.shortForecast || daily[0]?.shortForecast || 'Local forecast') +
+    '</strong><div>NWS point forecast</div></div><div class="rightNow">' +
+    esc(hourly.length ? hourly[0].temperature+'°'+hourly[0].temperatureUnit : '—') +
+    '<br>' + esc(hourly[0]?.windSpeed || '') + '</div></div>' +
     '<div class="bar">' +
     mapAction('gallatin', 'MapPin', 'Gallatin') +
     mapAction('radar', 'Radar', 'Local radar') +
@@ -1008,7 +1012,7 @@ function jumpPublic(key) {
     changeMode(true)
     if (key === 'region') {
       zone = { lat: 36.3884, lon: -86.4467, km: 250 }
-      publicTypes.forEach((t) => (t.on = true))
+      publicTypes.forEach((t) => (t.on = t!==gaugesLive || !!extraOn.gauges))
       refresh()
     }
     fly(
@@ -1165,7 +1169,7 @@ async function fetchJSON(url) {
     if(seen.has(u.href) || u.origin!==base.origin) throw Error('Invalid pagination')
     seen.add(u.href)
     let page
-    const localKey=location.hostname==='127.0.0.1' && !doc && allKeys.find(k=>getURL(k)===u.href)
+    const localKey=['localhost','127.0.0.1'].includes(location.hostname) && !doc && allKeys.find(k=>getURL(k)===u.href)
     if(localKey){
       try{page=await fetchOneJSON('/local-feed/'+localKey)}
       catch{page=await fetchOneJSON(u.href)}

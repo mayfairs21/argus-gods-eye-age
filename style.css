@@ -35,7 +35,7 @@ body {
   color: var(--fg);
   background: #03070f;
   font:
-    400 16px Inter,
+    400 15px Inter,
     sans-serif;
   overflow: hidden;
 }
@@ -63,7 +63,7 @@ button {
   justify-content: center;
   gap: 9px;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
 }
 button:hover,
@@ -93,12 +93,12 @@ p {
   margin: 0;
 }
 h2 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.45px;
 }
 h3 {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 #top {
@@ -113,7 +113,7 @@ h3 {
   z-index: 6;
 }
 #home {
-  font: 22px Orbitron;
+  font: 21px Orbitron;
   letter-spacing: 4px;
   gap: 11px;
   color: #f6fbff;
@@ -160,7 +160,7 @@ h3 {
   color: #9aacc0;
   border: 1px solid var(--line);
   border-radius: 9px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
 }
 #search:hover,
@@ -173,7 +173,7 @@ h3 {
 }
 kbd {
   margin-left: auto;
-  font: 13px Mono;
+  font: 12px Mono;
   border-radius: 5px;
   border: 1px solid #ffffff24;
   min-width: 21px;
@@ -183,11 +183,11 @@ kbd {
   display: flex;
   gap: 8px;
   align-items: center;
-  font: 13px Mono;
+  font: 12px Mono;
   color: var(--muted);
 }
 #utc b {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--fg);
   font-weight: 500;
 }
@@ -320,7 +320,7 @@ main {
 }
 .layer small {
   margin-left: auto;
-  font: 12px Mono;
+  font: 11px Mono;
   color: #a2b2c7;
 }
 .toggle {
@@ -368,7 +368,7 @@ main {
   border-radius: 8px;
   height: 36px;
   color: #d9e6f5;
-  font-size: 14px;
+  font-size: 13px;
   padding: 0 14px;
 }
 #custom {
@@ -402,7 +402,7 @@ main {
   gap: 12px;
 }
 #coords {
-  font: 12px Mono;
+  font: 11px Mono;
   letter-spacing: 0.25px;
   color: #95aac0;
   text-shadow: 0 1px 4px #000;
@@ -417,7 +417,7 @@ main {
 }
 .tabs button {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
   height: 38px;
   position: relative;
   padding: 0 3px 10px;
@@ -470,19 +470,19 @@ main {
   justify-content: space-between;
   gap: 4px;
   align-items: center;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--c);
   font-weight: 550;
 }
 .meta time,
 .small,
 .sub {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
   font-weight: 400;
 }
 .meta time {
-  font: 12px Mono;
+  font: 11px Mono;
   white-space: nowrap;
 }
 .title {
@@ -491,7 +491,7 @@ main {
   -webkit-line-clamp: 2;
   overflow: hidden;
   line-height: 1.45;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 490;
   margin-top: 5px;
   overflow-wrap: anywhere;
@@ -538,7 +538,7 @@ main {
   color: #9dacc1;
   border-radius: 7px;
   padding: 0 13px;
-  font-size: 13px;
+  font-size: 12px;
   gap: 8px;
 }
 .group svg {
@@ -608,7 +608,7 @@ main {
   fill: currentColor;
 }
 #speed {
-  font: 14px Mono;
+  font: 13px Mono;
   background: #ffffff08;
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -644,7 +644,7 @@ main {
   bottom: 0;
   left: -10px;
   right: -10px;
-  font: 12px Mono;
+  font: 11px Mono;
   color: #94a6ba;
 }
 #needle {
@@ -682,14 +682,14 @@ main {
   border-radius: 9px;
 }
 #ranges button {
-  font: 13px Mono;
+  font: 12px Mono;
   height: 26px;
   padding: 0 14px;
   border-radius: 6px;
 }
 #stamp {
   color: #acbdd0;
-  font-size: 12px;
+  font-size: 11px;
   gap: 6px;
 }
 #stamp svg {
@@ -702,7 +702,7 @@ main {
   left: var(--cx, 50%);
   bottom: var(--b);
   transform: translate(-50%);
-  font: 13px Mono;
+  font: 12px Mono;
   color: var(--cyan);
   text-shadow: 0 2px 6px #000;
 }
@@ -778,7 +778,7 @@ main {
   border: 1px solid #354b61;
   color: #f4f8ff;
   pointer-events: none;
-  font-size: 14px;
+  font-size: 13px;
   max-width: 260px;
   box-shadow: 0 6px 30px #0006;
 }
@@ -815,7 +815,7 @@ dialog > .heading {
   height: 65px;
 }
 dialog h2 {
-  font-size: 19px;
+  font-size: 18px;
 }
 #body {
   padding: 21px;
@@ -831,16 +831,16 @@ dialog h2 {
 .empty {
   color: #adbed1;
   line-height: 1.6;
-  font-size: 15px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .empty {
   padding: 30px 20px;
   text-align: center;
-  font-size: 14px;
+  font-size: 13px;
 }
 #body .lead {
-  font-size: 21px;
+  font-size: 20px;
   letter-spacing: -0.4px;
   line-height: 1.38;
   color: white;
@@ -888,7 +888,7 @@ dialog h2 {
 }
 input:not([type='range']),
 select {
-  font-size: 14px;
+  font-size: 13px;
   border-radius: 8px;
   background: #07101d;
   outline-offset: 1px;
@@ -911,7 +911,7 @@ select {
   border-bottom: 1px solid var(--line);
   gap: 14px;
   width: 100%;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   text-align: left;
   white-space: normal;
@@ -932,7 +932,7 @@ select {
   min-width: 90px;
 }
 .note {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.55;
   margin: 12px 0;
 }
@@ -945,12 +945,12 @@ select {
   border-radius: 10px;
   background: #131f30;
   border: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 12px;
   color: #acc0d5;
 }
 .stat b {
   display: block;
-  font: 22px Mono;
+  font: 21px Mono;
   color: var(--cyan);
   margin-bottom: 3px;
 }
@@ -966,7 +966,7 @@ select {
   justify-content: space-between;
   padding-top: 15px;
   align-items: center;
-  font-size: 13px;
+  font-size: 12px;
   color: #aec3d8;
 }
 @media (max-width: 1200px) {
@@ -988,7 +988,7 @@ select {
     display: none;
   }
   #home {
-    font-size: 19px;
+    font-size: 18px;
     gap: 8px;
   }
   #home img {
@@ -1005,7 +1005,7 @@ select {
     gap: 9px;
   }
   .tabs button {
-    font-size: 13px;
+    font-size: 12px;
   }
   .item {
     padding: 14px;
@@ -1104,7 +1104,7 @@ select {
     padding: 0 9px;
   }
   #stamp {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 @media (max-width: 720px) {
@@ -1153,10 +1153,10 @@ select {
   }
   #ranges button {
     padding: 0 8px;
-    font-size: 12px;
+    font-size: 11px;
   }
   #stamp {
-    font-size: 11px;
+    font-size: 10px;
   }
   #stamp svg {
     display: none;
@@ -1166,14 +1166,14 @@ select {
     margin: 0 8px 0 0;
   }
   #times {
-    font-size: 11px;
+    font-size: 10px;
   }
   #play {
     height: 36px;
     width: 36px;
   }
   #view button {
-    font-size: 12px;
+    font-size: 11px;
     padding: 0 8px;
     gap: 5px;
   }
@@ -1198,7 +1198,7 @@ select {
   }
   #regions {
     height: 37px;
-    font-size: 13px;
+    font-size: 12px;
     gap: 6px;
     max-width: 40vw;
     padding: 0 10px;
@@ -1221,10 +1221,10 @@ select {
   }
   .stat {
     padding: 9px;
-    font-size: 12px;
+    font-size: 11px;
   }
   .stat b {
-    font-size: 17px;
+    font-size: 16px;
   }
   .bar {
     gap: 6px;
@@ -1234,7 +1234,7 @@ select {
     min-width: 110px;
   }
   .btn {
-    font-size: 13px;
+    font-size: 12px;
     padding: 0 10px;
   }
 }
@@ -1247,7 +1247,7 @@ select {
 }
 details {
   border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 13px;
 }
 summary {
   cursor: pointer;
@@ -1256,7 +1256,7 @@ summary {
 }
 summary span {
   float: right;
-  font: 13px Mono;
+  font: 12px Mono;
 }
 details p {
   padding-bottom: 10px;
@@ -1289,7 +1289,7 @@ details p {
 }
 #matches small {
   color: var(--muted);
-  font: 12px Mono;
+  font: 11px Mono;
 }
 .opt > span {
   overflow-wrap: anywhere;
@@ -1342,7 +1342,7 @@ details p {
 }
 #boundsCount {
   color: #b5c8dc;
-  font: 12px Inter;
+  font: 11px Inter;
 }
 #bounds svg:last-child {
   width: 16px;
@@ -1361,7 +1361,7 @@ details p {
 #mapstyle {
   padding: 0 24px 0 9px;
   height: 33px;
-  font: 500 13px Inter;
+  font: 500 12px Inter;
   background-position: right 7px center;
   background-size: 10px;
   max-width: 110px;
@@ -1382,7 +1382,7 @@ details p {
   position: absolute;
   left: var(--cx);
   transform: translateX(-50%);
-  font-size: 12px;
+  font-size: 11px;
 }
 #footMap {
   background: #060e1ce6;
@@ -1396,7 +1396,7 @@ details p {
   white-space: nowrap;
 }
 #barScale {
-  font: 11px Mono;
+  font: 10px Mono;
   text-align: center;
   border: solid #b8cede;
   border-width: 0 1px 2px;
@@ -1428,7 +1428,7 @@ details p {
 }
 #radarBar a {
   display: block;
-  font-size: 12px;
+  font-size: 11px;
   text-align: center;
   margin-top: 4px;
 }
@@ -1441,7 +1441,7 @@ details p {
   gap: 9px;
 }
 #radarTime {
-  font: 13px Mono;
+  font: 12px Mono;
   white-space: normal;
   text-align: left;
 }
@@ -1459,22 +1459,22 @@ details p {
   height: 27px;
 }
 #weatherInfo {
-  font-size: 14px;
+  font-size: 13px;
   padding: 10px 0;
   border-block: 1px solid var(--line);
   margin: 6px 0;
 }
 #weatherInfo p {
-  font-size: 13px;
+  font-size: 12px;
   color: #afc5d7;
   line-height: 1.45;
   margin: 10px 0;
 }
 #latest {
-  font-size: 13px;
+  font-size: 12px;
 }
 #coords {
-  font-size: 12px;
+  font-size: 11px;
   white-space: normal;
   max-width: var(--lw);
 }
@@ -1499,7 +1499,7 @@ details p {
 }
 #boundSw small {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
   color: #93abc1;
   margin-top: 2px;
 }
@@ -1540,7 +1540,7 @@ details p {
     bottom: calc(var(--b) + 82px);
   }
   #mapstyle {
-    font-size: 12px;
+    font-size: 11px;
     padding-left: 6px;
     max-width: 85px;
   }
@@ -1559,7 +1559,7 @@ details p {
 }
 @media (max-width: 355px) {
   .local #view button {
-    font-size: 11px;
+    font-size: 10px;
     padding-inline: 4px;
   }
   #mapstyle {
@@ -1616,7 +1616,7 @@ details p {
 #utc {
   display: grid;
   gap: 2px;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.35;
   white-space: nowrap;
 }
@@ -1628,10 +1628,10 @@ details p {
 }
 #utc > div span {
   margin-right: auto;
-  font: 500 12px Inter;
+  font: 500 11px Inter;
 }
 #utc b {
-  font-size: 14px;
+  font-size: 13px;
 }
 #utc em {
   font-style: normal;
@@ -1643,7 +1643,7 @@ details p {
 }
 #utc.prior #central:before {
   content: '−1d ';
-  font-size: 11px;
+  font-size: 10px;
 }
 .ct {
   display: block;
@@ -1663,7 +1663,7 @@ details p {
   margin-top: 3px;
 }
 #times {
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.3;
 }
 #graph {
@@ -1684,14 +1684,14 @@ details p {
 #barScale {
   white-space: nowrap;
   overflow: visible;
-  font-size: 11px;
+  font-size: 10px;
   padding: 0;
 }
 #radarBar {
   width: min(321px, 94vw);
 }
 #radarTime {
-  font-size: 12px;
+  font-size: 11px;
 }
 #streets.night {
   filter: invert(1) hue-rotate(177deg) saturate(0.55) brightness(1.65)
@@ -1721,18 +1721,18 @@ details p {
     gap: 8px;
   }
   #nav button {
-    font-size: 13px;
+    font-size: 12px;
   }
   #utc b {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 @media (max-width: 720px) {
   #utc {
-    font-size: 11px;
+    font-size: 10px;
   }
   #utc b {
-    font-size: 12px;
+    font-size: 11px;
   }
   #utc > div {
     gap: 4px;
@@ -1742,7 +1742,7 @@ details p {
     gap: 6px;
   }
   #home {
-    font-size: 16px;
+    font-size: 15px;
     gap: 5px;
     letter-spacing: 2px;
   }
@@ -1760,7 +1760,7 @@ details p {
     right: 0;
   }
   #stamp {
-    font-size: 11px;
+    font-size: 10px;
   }
   #hist {
     height: calc(100% - 31px);
@@ -1810,7 +1810,7 @@ details p {
   }
 }
 #zoomLabel {
-  font: 12px Mono;
+  font: 11px Mono;
   color: var(--cyan);
 }
 @media (max-width: 1060px) {
@@ -1866,7 +1866,7 @@ details p {
   color: #acdbff;
 }
 #modeStrip #health {
-  font: 12px Mono;
+  font: 11px Mono;
   color: #64e3c7;
 }
 #modeStrip #health.warn,
@@ -1882,19 +1882,19 @@ details p {
   box-shadow: 0 0 0 6px #0d1623;
 }
 #publicPane {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.47;
 }
 #publicPane small,
 .publicNote span {
   display: block;
   color: #a5b9d0;
-  font: 12px/1.55 Mono;
+  font: 11px/1.55 Mono;
   margin-top: 4px;
 }
 #publicPane .section {
   margin: 22px 0 12px;
-  font-size: 16px;
+  font-size: 15px;
 }
 #publicPane p {
   margin: 10px 0;
@@ -1911,7 +1911,7 @@ details p {
   white-space: normal;
 }
 #publicPane time {
-  font: 12px/1.45 Mono;
+  font: 11px/1.45 Mono;
   white-space: nowrap;
   text-align: right;
 }
@@ -1931,7 +1931,7 @@ details p {
 }
 .localHero span {
   color: #6fe5d0;
-  font: 13px Mono;
+  font: 12px Mono;
   letter-spacing: 1.7px;
 }
 .localHero strong {
@@ -1976,7 +1976,7 @@ details p {
   gap: 6px;
   text-decoration: none;
   color: #77ddf6;
-  font-size: 14px;
+  font-size: 13px;
 }
 .outLink svg {
   width: 14px;
@@ -2000,18 +2000,18 @@ details p {
   align-items: start;
 }
 .hours b {
-  font: 21px Inter;
+  font: 20px Inter;
   letter-spacing: -0.6px;
 }
 .hours em {
-  font: 13px Mono;
+  font: 12px Mono;
   color: #8fd5ff;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .hours span {
-  font-size: 13px;
+  font-size: 12px;
   color: #c4d3e4;
 }
 .readingGrid {
@@ -2029,12 +2029,12 @@ details p {
 .reading strong {
   display: block;
   margin: 5px 0;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 540;
   letter-spacing: -0.5px;
 }
 .reading > span {
-  font-size: 14px;
+  font-size: 13px;
   color: #adc3da;
 }
 .spark {
@@ -2050,7 +2050,7 @@ details p {
   margin-bottom: 16px;
 }
 .aurText {
-  font-size: 14px;
+  font-size: 13px;
   color: #bdd4e7;
   margin: 14px 0;
 }
@@ -2070,7 +2070,7 @@ details p {
   transform: translateX(-50%);
   background: #0b182cec;
   color: #84efc3;
-  font: 12px Mono;
+  font: 11px Mono;
   border: 1px solid #30977d;
   border-radius: 8px;
   white-space: normal;
@@ -2086,20 +2086,20 @@ details p {
   display: flex;
   align-items: center;
   gap: 16px;
-  font-size: 14px;
+  font-size: 13px;
 }
 .sourceLine > div {
   flex: 1;
 }
 .sourceLine > span {
-  font: 13px Mono;
+  font: 12px Mono;
   color: #79ddce;
 }
 .sourceLine button {
   min-height: 36px;
 }
 #credit .outLink {
-  font-size: 12px;
+  font-size: 11px;
 }
 #credit:has(.outLink) {
   white-space: normal;
@@ -2108,7 +2108,7 @@ details p {
 }
 .publicMode #layers .layer {
   gap: 9px;
-  font-size: 14px;
+  font-size: 13px;
 }
 @media (max-width: 740px) {
   .sourceLine {
@@ -2163,12 +2163,12 @@ details p {
   flex: 1;
   padding: 7px 3px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 12px;
   color: #afc7df;
 }
 #wxRanges button {
   padding: 4px 3px;
-  font: 13px Mono;
+  font: 12px Mono;
 }
 #wxTabs button[aria-pressed='true'],
 #wxRanges button[aria-pressed='true'] {
@@ -2183,7 +2183,7 @@ details p {
 #wxNote {
   color: #b7cce1;
   text-align: center;
-  font: 12px/1.4 Mono;
+  font: 11px/1.4 Mono;
   margin-top: 5px;
 }
 #wxLegend {
@@ -2210,7 +2210,7 @@ details p {
     padding: 6px 9px;
   }
   #wxTabs button {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 #topics {
@@ -2240,13 +2240,13 @@ details p {
 }
 #topicBar small,
 .topicTile small {
-  font-size: 12px;
+  font-size: 11px;
   color: #a9bed1;
   margin-top: 4px;
 }
 #topicGroups h3 {
   color: #afc4d9;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   margin: 20px 0 10px;
@@ -2266,7 +2266,7 @@ details p {
   border: 1px solid #273f56;
   background: #122234;
   border-radius: 11px;
-  font-size: 14px;
+  font-size: 13px;
 }
 .topicTile svg {
   width: 21px;
@@ -2312,11 +2312,11 @@ details p {
   border-radius: 12px;
   background: #071624;
   color: #acc5d8;
-  font-size: 13px;
+  font-size: 12px;
 }
 .powerGraph strong {
   color: #67e4d0;
-  font-size: 18px;
+  font-size: 17px;
 }
 .powerGraph svg {
   display: block;
@@ -2331,7 +2331,7 @@ details p {
   .topicTile {
     padding: 10px;
     gap: 7px;
-    font-size: 13px;
+    font-size: 12px;
   }
   .topicTile svg {
     width: 16px;
@@ -2343,13 +2343,13 @@ details p {
   }
   #topicBar .btn {
     padding: 6px;
-    font-size: 12px;
+    font-size: 11px;
   }
   #topicBar strong {
-    font-size: 13px;
+    font-size: 12px;
   }
   #topicBar small {
-    font-size: 10px;
+    font-size: 9px;
   }
 }
 @media (max-width: 420px) {
@@ -2361,7 +2361,7 @@ details p {
 .coverage {
   margin: 12px 0;
   color: #a7bfd1;
-  font-size: 13px;
+  font-size: 12px;
 }
 .coverage summary {
   color: #ffce89;
@@ -2369,7 +2369,7 @@ details p {
 }
 .coverage table {
   width: 100%;
-  font-size: 13px;
+  font-size: 12px;
   border-collapse: collapse;
 }
 .coverage th,
@@ -2393,9 +2393,9 @@ details p {
 :root { --lw: 360px; }
 #left { max-height: calc(100% - var(--gap) - 12px); }
 #layers { flex: 1 1 auto; min-height: 280px; }
-#layers .layer, #geography button { height: 42px; font-size: 15px; }
+#layers .layer, #geography button { height: 42px; font-size: 14px; }
 #geography { overflow-y: auto; flex: 0 1 auto; }
 /* Panel compact rows: fit more toggles */
-#layers .layer, #geography button { height: 34px; font-size: 14px; }
+#layers .layer, #geography button { height: 34px; font-size: 13px; }
 #left .heading { height: 46px; }
 #layerFoot { padding: 6px 12px 8px; }

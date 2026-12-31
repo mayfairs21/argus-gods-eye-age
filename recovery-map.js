@@ -12,7 +12,7 @@ function RecoveryMap(canvas,change,click){
   function ll(x,y){return [lon(X(map.center[0])+(x-w/2)/size()),lat(Y(map.center[1])+(y-h/2)/size())]}
   const bounds=()=>[...ll(0,h),...ll(w,0)]
   function jump(c,z,notify=true){
-    map.center=[Math.max(-179.99,Math.min(179.99,c[0])),Math.max(-85,Math.min(85,c[1]))]
+    map.center=[Math.max(-180,Math.min(180,c[0])),Math.max(-85.05112,Math.min(85.05112,c[1]))]
     map.z=Math.max(2,Math.min(19,z));paint()
     if(notify)change()
   }
@@ -71,20 +71,22 @@ function RecoveryMap(canvas,change,click){
     }
   }
   function tileURL(base,date,z,x,y){
+    if(base==='osm')return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
     if(base==='sat')return 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/'+date+'/GoogleMapsCompatible_Level9/'+z+'/'+y+'/'+x+'.jpeg'
     return (base==='air'?'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map')+'/MapServer/tile/'+z+'/'+y+'/'+x
   }
   function raster(c,base,date){
-    const z=Math.min(base==='sat'?9:18,Math.ceil(map.z)),n=2**z,d=size()/n
+    const z=Math.min(base==='sat'?9:base==='osm'?19:18,Math.ceil(map.z)),n=2**z,d=size()/n
     const a=w/2-X(map.center[0])*size(),b=h/2-Y(map.center[1])*size()
     let pending=0,fail=0,total=0
-    for(let i=Math.max(0,Math.floor(-a/d));i<n&&a+i*d<w;i++)for(let j=Math.max(0,Math.floor(-b/d));j<n&&b+j*d<h;j++){
+    for(let i=base==='osm'?Math.floor(-a/d):Math.max(0,Math.floor(-a/d));(base==='osm'||i<n)&&a+i*d<w;i++)for(let j=Math.max(0,Math.floor(-b/d));j<n&&b+j*d<h;j++){
       total++
-      const url=tileURL(base,date,z,i,j)
+      const url=tileURL(base,date,z,(i+n)%n,j)
       let im=tiles.get(url)
       if(!im){
         im=new Image()
         if(base==='sat')im.crossOrigin='anonymous'
+        im.referrerPolicy='strict-origin-when-cross-origin'
         im.onload=im.onerror=paint
         tiles.set(url,im);im.src=url
         if(tiles.size>512)tiles.delete(tiles.keys().next().value)
@@ -142,7 +144,8 @@ function RecoveryMap(canvas,change,click){
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#091a28';ctx.fillRect(0,0,w,h)
     picks=[]
-    const box=bounds(),plain=map.base==='atlas'
+    const streets=!map.compare&&(map.z>=17||map.z>=12&&['atlas','street'].includes(map.base))
+    const box=bounds(),plain=!streets&&map.base==='atlas'
     if(map.compare){
       const errors=[]
       for(let i=0;i<2;i++){
@@ -159,7 +162,8 @@ function RecoveryMap(canvas,change,click){
     }else{
       atlas(box)
       credit='US Census • SimpleMaps • Natural Earth'
-      if(!plain)credit=({street:'Esri World Street Map',air:'USDA / USGS',sat:'NASA GIBS • VIIRS '+map.dates[1]})[map.base]+'  '+raster(ctx,map.base,map.dates[1])
+      if(streets)credit='© OpenStreetMap contributors · openstreetmap.org/copyright  '+raster(ctx,'osm')
+      else if(!plain)credit=({street:'Esri World Street Map',air:'USDA / USGS',sat:'NASA GIBS • VIIRS '+map.dates[1]})[map.base]+'  '+raster(ctx,map.base,map.dates[1])
       boundaries(box,plain)
       if(map.zone){
         ctx.beginPath();path(ctx,map.zone.geometry);ctx.fillStyle='#51eed626';ctx.fill('evenodd')
@@ -169,12 +173,12 @@ function RecoveryMap(canvas,change,click){
     }
     if(map.overlay&&!map.compare){ctx.save();map.overlay(ctx,{xy,path,label,box,picks});ctx.restore()}
     for(const f of map.data)if(f.geometry.type!=='Point')mark(f,box)
-    if(!map.compare&&map.z>=6)towns(box)
+    if(!map.compare&&!streets&&map.z>=6)towns(box)
     for(const f of map.data)if(f.geometry.type==='Point')mark(f,box)
     const km=40075*Math.cos(map.center[1]*Math.PI/180)/size()
     const len=2**Math.floor(Math.log2(km*90))
     $('scale').style.width=len/km+'px';$('scale').textContent=len<1?Math.round(1000*len)+' m':len+' km'
-    $('credit').textContent=credit+(map.extraCredit||'')+(map.osm?' • © OpenStreetMap contributors':'')+'  ·  z'+map.z.toFixed(1)
+    $('credit').textContent=credit+(map.extraCredit||'')+(map.osm&&!streets?' • © OpenStreetMap contributors':'')+'  ·  z'+map.z.toFixed(1)
   }
   const local=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={p:local(e),center:map.center}}

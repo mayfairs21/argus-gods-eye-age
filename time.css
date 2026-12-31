@@ -1,18 +1,18 @@
 #labButtons {display:flex;gap:7px;padding:12px 13px 2px}
-#labButtons button,#replayTools button,.hSearch button {background:#112e3e;border:1px solid #2e5069;color:#8ae9ff;font:500 13px Inter;padding:8px 11px;gap:8px;border-radius:8px;flex:1}
+#labButtons button,#replayTools button,.hSearch button {background:#112e3e;border:1px solid #2e5069;color:#8ae9ff;font:500 12px Inter;padding:8px 11px;gap:8px;border-radius:8px;flex:1}
 #labButtons button:hover,.hSearch button:hover,#replayTools button:hover{background:#164e63}
 #labButtons svg{width:16px;height:16px}
 #replayTools {position:absolute;top:calc(var(--gap) + 48px);left:var(--cx);transform:translateX(-50%);display:flex;gap:3px;padding:4px;white-space:nowrap;z-index:2}
-#replayTools button{font:12px Mono;padding:7px}
+#replayTools button{font:11px Mono;padding:7px}
 #replayTools #exitTime{color:#ffce93}
 .replay #ranges,.replay #visuals #wind,.replay #geography [role=switch],.replay #geography .eyebrow,.replay #issPasses,.replay #wxTabs,.replay #wxRanges,.replay #radarControls{display:none}
 .replay #timeHub,.replay #origin{color:#ffcf84}
 .replay #play{background:#ffcf84}
-.chronicle{color:#dbeaf8;font-size:14px}
-.chronicle small,.hLine span,.hForm label,.chronicle summary,#hInfo,#hResult{font-size:12px;color:#a8bed0}
+.chronicle{color:#dbeaf8;font-size:13px}
+.chronicle small,.hLine span,.hForm label,.chronicle summary,#hInfo,#hResult{font-size:11px;color:#a8bed0}
 .hSummary,.hForm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
 .hSummary>div{background:linear-gradient(110deg,#143447,#0e2437);padding:16px;border:1px solid #285162;border-radius:11px}
-.hSummary strong{color:#9effe6;font:500 23px Mono;display:block;margin-top:7px}
+.hSummary strong{color:#9effe6;font:500 22px Mono;display:block;margin-top:7px}
 .hLine{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:9px 0}
 #dayBars{display:flex;align-items:stretch;gap:3px;height:92px;background:repeating-linear-gradient(#add6ff14 0 1px,transparent 1px 23px);border-bottom:1px solid #284454}
 #dayBars button{flex:1;min-width:0;align-items:end;padding:0}
@@ -20,7 +20,7 @@
 #dayBars .inside i{background:linear-gradient(#65ebdf,#117baf)}
 #dayBars button:hover i{background:#ffc473}
 .hForm{grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0 8px}
-.hForm input,.hForm select,.hSearch input,.chronicle input,.chronicle select{background-color:#070e19;border:1px solid #2c485d;border-radius:8px;padding:10px;font:13px Inter;color:#d8eeff;min-width:0}
+.hForm input,.hForm select,.hSearch input,.chronicle input,.chronicle select{background-color:#070e19;border:1px solid #2c485d;border-radius:8px;padding:10px;font:12px Inter;color:#d8eeff;min-width:0}
 .hForm input,.hForm select{display:block;width:100%;margin-top:7px}
 .hSearch input{flex:1}.hSearch button{flex:0}
 .chronicle .bar{margin:15px 0}
@@ -28,6 +28,6 @@
 #hInfo,#hResult{color:#75d8e2;padding:6px 0}
 #hResult:empty{display:none}.hCompare{border-top:1px solid #263f53}
 #top #nav{gap:clamp(10px,1.45vw,30px);margin-left:0}
-@media(max-width:1250px){#top #nav{font-size:13px;gap:12px}#top #nav button svg{display:none}}
+@media(max-width:1250px){#top #nav{font-size:12px;gap:12px}#top #nav button svg{display:none}}
 @media(max-width:1040px){#top #nav #timeHub{display:none}}
-@media(max-width:720px){#top #nav #timeHub{display:flex}.hSummary{gap:5px}.hSummary>div{padding:9px}.hSummary strong{font-size:14px}.hSummary small{font-size:11px}.hForm{grid-template-columns:1fr 1fr}.hSearch{flex-wrap:wrap}.hSearch input{flex-basis:100%}.hSearch button{flex:1}.hLine{font-size:12px}#dayBars{gap:2px;height:65px}.hLine span{font-size:11px}.chronicle .btn{font-size:12px}}
+@media(max-width:720px){#top #nav #timeHub{display:flex}.hSummary{gap:5px}.hSummary>div{padding:9px}.hSummary strong{font-size:13px}.hSummary small{font-size:10px}.hForm{grid-template-columns:1fr 1fr}.hSearch{flex-wrap:wrap}.hSearch input{flex-basis:100%}.hSearch button{flex:1}.hLine{font-size:11px}#dayBars{gap:2px;height:65px}.hLine span{font-size:10px}.chronicle .btn{font-size:11px}}

@@ -4,7 +4,7 @@
 const EXTRA = {
   aircraft: { color: '#42d6ff', rad: 2 },
   ships: { color: '#2ee6bf', rad: 1.6 },
-  cameras: { color: '#f472b6', rad: 1.8 },
+  cameras: { color: '#f472b6', rad: 2.7 },
   flock: { color: '#fb923c', rad: 1.3, file: 'flock' },
   lightning: { color: '#facc15', rad: 2.2, file: 'lightning' },
   gauges: { color: '#38bdf8', rad: 1.6, file: 'gauges' },
@@ -54,6 +54,11 @@ async function loadReports(){
   return routedLoad
 }
 async function loadExtra(k) {
+  if(k==='cameras'&&!cams.length){
+    if(systems.get('cameras')==='Failed')loadSnapshot(true)
+    notice('Camera locations loading…')
+    return
+  }
   if(EXTRA[k].service)return MONITOR.load()
   if(EXTRA[k].routed)return loadReports()
   let cfg = EXTRA[k]
@@ -97,6 +102,7 @@ for (let k of Object.keys(EXTRA)) {
   b.onclick = async () => {
     extraOn[k] = !extraOn[k]
     b.setAttribute('aria-checked', extraOn[k])
+    if(k==='gauges'&&types===publicTypes)refresh(false)
     if (extraOn[k]) await loadExtra(k)
     drawPoints()
   }
@@ -229,7 +235,7 @@ $('#dailyBrief').onclick = () => {
     global.map(line).join('\n') +
     '\n\nTOP US\n' +
     us.map(line).join('\n') +
-    (!HIST.active && outages.length
+    (!HIST.active && outages.length && outages[0].fips
       ? '\n\nPOWER OUTAGES: ' +
         num(outages.reduce((s, e) => s + e.props.customers_out, 0)) +
         ' customers out (' +
@@ -250,13 +256,13 @@ $('#dailyBrief').onclick = () => {
   }
 }
 // All map layers on/off (Tony 2026-12-28)
-let allOn = true
+let allOn = false
 $('#allLayers').onclick = async () => {
-  allOn = !allOn
+  allOn = !types.some(t=>t.on) && (HIST.active || !document.querySelector('#lyr-cameras[aria-checked=true],#geography [role=switch][aria-checked=true]'))
   $('#allLayers').setAttribute('aria-checked', allOn)
   types.forEach((t) => (t.on = allOn))
   if(HIST.active){refresh();return}
-  $$('#geography .layer[role="switch"]:not([data-layer])').forEach((b) => {
+  $$('#lyr-cameras,#geography .layer[role="switch"]:not([data-layer])').forEach((b) => {
     if (['rain','wind'].includes(b.id)&&allOn)return
     if (b.getAttribute('aria-checked') !== String(allOn)) b.click()
   })

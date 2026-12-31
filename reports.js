@@ -146,7 +146,7 @@ const REPORTS = (() => {
       add('Reading','reading value',p.unit?' '+p.unit:'');add('Water level','value_ft',' ft');add('Dose rate','nsv_h',' nSv/h')
       add('Station','station site');add('Status','status');fact('Qualifiers','qualifiers')
       if(!cards.length||c==='river_gauge'&&!present(p.reading))notes.push('Station location only. This record contains no current reading.')
-    }else if(/^(weather|airport_weather|buoy_observation|airep)$/.test(c)){
+    }else if(/^(weather|buoy_observation|airep)$/.test(c)){
       add('Temperature','temp_c air_c',' °C');add('Water','water_c',' °C');add('Wind','wind_speed_kt',' kn');add('Flight category','flight_category');add('Humidity','humidity','%');add('Wind','wind_ms',' m/s');add('Gusts','gust_ms',' m/s');add('Pressure','pressure_hpa',' hPa')
     }else if(/aircraft|vessel|train|bus/.test(c)){
       add('Call sign','callsign call_sign');add('Type','ship_type type');add('Speed','sog_kt gs_kt speed_knots',' kn');add('Altitude','alt_ft',' ft')

@@ -341,7 +341,7 @@ function draw(fast = false) {
   drawPoints(fast)
 }
 function satellitePos(e, t) {
-  if (e._pos && Math.abs(t - e._posT) < 2) return e._pos
+  if (e._pos && Math.abs(t - e._posT) < 15) return e._pos
   try {
     let d = new Date(t * 1000),
       pv = satellite.propagate(e.rec, d)
@@ -375,6 +375,9 @@ function drawPoints(fast = false) {
   let r = radius * zoom
   hit = []
   pins = []
+  window.Streets81?.render(ctx)
+  window.Atlas81?.under(ctx)
+  if(!HIST.active)window.Hurricane?.draw(ctx,hit)
   MON.draw()
   drawAurora(fast)
   if (liveMode) drawTracks()
@@ -545,7 +548,8 @@ function drawPoints(fast = false) {
         selected?.category === 'satellite'
           ? [selected, ...sats.filter((e) => e !== selected)]
           : sats
-    for (let i = 0; i < ss.length; i++) {
+    let stride = zoom <= 1.5 && !flat ? Math.max(1, Math.ceil(ss.length / 2500)) : 1
+    for (let i = 0; i < ss.length; i += (ss[i] === selected || ss[i].accessible ? 1 : stride)) {
       let e = ss[i],
         p = projectSat(e, now)
       if (!p) continue
@@ -559,17 +563,7 @@ function drawPoints(fast = false) {
         orbs.push({ x, y, e })
       // Original Omniscope satellite view: every satellite as a colored
       // cross at compressed altitude + faint ground-track footprint.
-      let col =
-        {
-          stations: '#7CFC00',
-          military: '#ff4d6d',
-          resource: '#ffd60a',
-          gnss: '#00e5ff',
-          weather: '#4da3ff',
-          science: '#ff9f1c',
-          geo: '#e0aaff',
-          starlink: '#f1fa8c',
-        }[e.group] || '#bb95ff'
+      let col = e.accessible ? '#22ff88' : '#8a94a6'
       let [gx, gy, gz] = proj(e.lat, e.lon)
       if (gz > 0.05 && (zoom>1.5 || selected===e)) {
         ctx.strokeStyle = col + '33'
@@ -579,7 +573,7 @@ function drawPoints(fast = false) {
         ctx.stroke()
       }
       ctx.strokeStyle = col
-      if (zoom<=1.5 && selected!==e && e.group!=='stations') {ctx.fillStyle=col+'9a';ctx.fillRect(x-0.9,y-0.9,1.8,1.8);hit.push({x,y,e});continue}
+      if (zoom<=1.5 && selected!==e && e.group!=='stations') {ctx.fillStyle=col+'df';ctx.fillRect(x-1.4,y-1.4,2.8,2.8);hit.push({x,y,e});continue}
       ctx.lineWidth = 1.4
       ctx.beginPath()
       ctx.moveTo(x - 3, y)
@@ -657,7 +651,7 @@ function drawPoints(fast = false) {
     ctx.stroke()
     ctx.setLineDash([])
   }
-  if (prefs.labels && (!flat || style === 'atlas' || style === 'air' || fallbackMap)) {
+  if (prefs.labels && !(flat&&level>=17&&!fallbackMap) && (!flat || (style === 'atlas' && level<12) || style === 'air' || fallbackMap)) {
     let labs = []
     ctx.font = '500 11px Mono'
     ctx.textAlign = 'center'
@@ -692,6 +686,7 @@ function drawPoints(fast = false) {
     ctx.shadowBlur = 0
   }
   if(!HIST.active)window.DC68?.draw(ctx,proj,on,hit)
+  window.Atlas81?.over(ctx)
   $('#markers').classList.toggle('quiet', !prefs.glow)
   set(
     '#markers',
@@ -839,8 +834,14 @@ earth.onpointerdown = (e) => {
 function hover(x, y, e) {
   let tip = $('#tip')
   tip.hidden = !e
+  if(e && typeof hoverPoint811!=='undefined' && e===hoverPoint811 && tip.querySelector('small')){
+    tip.style.left=clamp(x+16,4,innerWidth-tip.offsetWidth-6)+'px'
+    tip.style.top=clamp(y+14,5,innerHeight-tip.offsetHeight-6)+'px'
+    return
+  }
+  if(typeof cameraHint==='function')cameraHint(tip,e,x,y)
   if (!e) return
-  tip.textContent = e.dcRows || e.groupInfo ? e.title : headline(e)
+  tip.textContent = e.atlasClick || e.dcRows || e.groupInfo ? e.title : headline(e)
   tip.style.left = clamp(x + 16, 4, innerWidth - tip.offsetWidth - 6) + 'px'
   tip.style.top = clamp(y + 14, 5, innerHeight - tip.offsetHeight - 6) + 'px'
 }
@@ -851,7 +852,12 @@ $('#markers').onpointerover = (e) => {
 $('#markers').onpointerout = earth.onpointerleave = () =>
   ($('#tip').hidden = true)
 function closest(x, y) {
-  return hit.find((p) => (x - p.x) ** 2 + (y - p.y) ** 2 < (p.radius || 6)**2)?.e
+  let best,score=Infinity
+  for(const p of hit){
+    const d=(x-p.x)**2+(y-p.y)**2
+    if(d<(p.radius||6)**2 && d<=score){best=p.e;score=d}
+  }
+  return best || window.Atlas81?.pick(x,y)
 }
 let frame
 earth.onpointermove = (e) => {
@@ -954,7 +960,7 @@ earth.onwheel = wheel
 $('#markers').onwheel = wheel
 earth.ondblclick = (e) => zoomBy(2, e.offsetX, e.offsetY)
 document.addEventListener('keydown', (e) => {
-  if (modal.open || e.ctrlKey || e.metaKey || e.altKey) return
+  if (modal.open || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select,input,textarea')) return
   if (e.key === '/') {
     e.preventDefault()
     searchBox()

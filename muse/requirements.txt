@@ -1,0 +1,13 @@
+python-calamine>=0.4,<1
+requests>=2.31,<3
+pyshp>=3,<4
+shapely>=2,<3
+
+# County outage research pilot (Python 3.11+)
+numpy>=1.26,<3
+pandas>=2.1,<4
+scikit-learn>=1.4,<2
+pyproj>=3.6,<4
+eccodes>=2.40,<3
+
+scipy>=1.11,<2

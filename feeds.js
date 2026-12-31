@@ -5,8 +5,6 @@ const endpoints = {
   nws: 'https://api.weather.gov/alerts/active?status=actual',
   fire: 'https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson',
   eonet: 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30',
-  obs1: 'https://api.weather.gov/stations/KXNX/observations?limit=30',
-  airport: 'https://api.weather.gov/stations/KBNA/observations?limit=4',
   usgswater:
     'https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?f=json&state_code=47&parameter_code=00065&limit=1000',
   discharge:
@@ -47,8 +45,6 @@ const definitions = {
   nws: ['NWS · Active U.S. alerts', 3, 'map'],
   fire: ['NIFC · Wildland fire incidents', 15, 'map'],
   eonet: ['NASA EONET · Natural events', 30, 'map'],
-  obs1: ['NWS · Gallatin airport', 10, 'map'],
-  airport: ['NWS · Nashville International', 10, 'map'],
   usgswater: ['USGS · Tennessee gauge height', 15, 'map'],
   discharge: ['USGS · Tennessee streamflow', 15, 'map'],
   temp: ['USGS · Tennessee water temperature', 15, 'map'],
@@ -328,36 +324,6 @@ function normalize(k, d, geo, t = instant()) {
         { station: id, reading:p.value, unit:p.unit_of_measure, status: p.approval_status, qualifiers: p.qualifier },
       )
     }
-  if (k === 'obs1' || k === 'airport') {
-    const f = d.features.find((x) => fluid(x.properties.temperature?.value))
-    if (f) {
-      const p = f.properties
-      push(
-        p.stationId,
-        'airport_weather',
-        temperatureF(p.temperature.value) +
-          ' · ' +
-          (p.textDescription || p.stationId),
-        stampUTC(p.timestamp),
-        f.geometry?.coordinates,
-        p.stationName,
-        1,
-        'https://www.weather.gov/wrh/timeseries?site=' + p.stationId,
-        {
-          station: p.stationId,
-          humidity_percent: fluid(p.relativeHumidity?.value)
-            ? Math.round(p.relativeHumidity.value)
-            : null,
-          wind: fluid(p.windSpeed?.value)
-            ? Math.round(p.windSpeed.value * 0.621371) + ' mph'
-            : null,
-          visibility: fluid(p.visibility?.value)
-            ? (p.visibility.value / 1609.344).toFixed(1) + ' mi'
-            : null,
-        },
-      )
-    }
-  }
   if (info[2] === 'map' || k === 'sumner') return records
   if (k === 'forecast' || k === 'hourly') return d.properties.periods
   if (k === 'tides')

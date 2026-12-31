@@ -1,14 +1,14 @@
 /* Omniscope 6.7 */
 #top {background:linear-gradient(105deg,#0c1430,#09121e 43%,#08121e)}
-#home {gap:9px;letter-spacing:1.4px;font-size:18px;flex:none}
+#home {gap:9px;letter-spacing:1.4px;font-size:17px;flex:none}
 #home .brand67 b {color:#85efe5;font-weight:inherit}
 #home small {border-color:#67543b;color:#ffe1a4}
 .omniSeal {position:relative;display:inline-block;flex:none;overflow:hidden;width:42px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 18px #48e3ff28}
 #home .omniSeal img,#loader .omniSeal img {position:absolute;left:-19%;top:-19%;width:138%;height:138%;max-width:none}
 #loader:not([hidden]){display:flex;align-items:center;gap:10px;border-radius:40px;padding:5px 16px 5px 6px;background:#081227e8;white-space:nowrap}
-@media(max-width:1450px){#home small{display:none}#home{font-size:16px;letter-spacing:1px}#home .omniSeal{width:36px}#nav{margin-left:0}}
+@media(max-width:1450px){#home{font-size:15px;letter-spacing:1px}#home .omniSeal{width:36px}#nav{margin-left:0}}
 @media(max-width:1160px){#top #search{width:40px;justify-content:center}#search span,#search kbd{display:none}}
-@media(max-width:960px){#home{font-size:14px;gap:6px}#home .omniSeal{width:32px}}
+@media(max-width:960px){#home{font-size:13px;gap:6px}#home .omniSeal{width:32px}}
 @media(max-width:520px){#home .brand67{display:none}#home .omniSeal{width:36px}}
 /* Reserve independent space for each caption, even at large text sizes. */
 #topicGroups .topicGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));align-items:stretch;grid-auto-rows:auto}
@@ -19,32 +19,32 @@
 #topicGroups .topicTile small{margin-top:.4em;line-height:1.35}
 #topicGroups .topicTile[hidden]{display:none}
 #originalType,#findTopics{max-width:100%;min-width:0}
-@media(max-width:540px){#topicGroups .topicGrid{grid-template-columns:minmax(0,1fr)}#topicGroups .topicTile svg{display:block;width:18px;height:18px}#topicGroups .topicTile:not([hidden]){padding:12px;gap:12px;min-height:68px;font-size:14px}}
+@media(max-width:540px){#topicGroups .topicGrid{grid-template-columns:minmax(0,1fr)}#topicGroups .topicTile svg{display:block;width:18px;height:18px}#topicGroups .topicTile:not([hidden]){padding:12px;gap:12px;min-height:68px;font-size:13px}}
 /* Report reader */
 .brief67 {overflow-wrap:anywhere;line-height:1.5;min-width:0}
 .brief67 .bar{flex-wrap:wrap;gap:8px}
 .brief67 .bar .btn{height:auto;min-height:36px;white-space:normal;max-width:100%}
 .brief67 header{background:linear-gradient(105deg,#102d3a,#102136 75%);padding:18px;border-radius:13px;border:1px solid #244859}
-.brief67 .label67,.brief67 h4,.brief67 .metrics67 small{color:#8ce8de;font:600 11px/1.5 Mono;letter-spacing:1.1px;text-transform:uppercase}
+.brief67 .label67,.brief67 h4,.brief67 .metrics67 small{color:#8ce8de;font:600 10px/1.5 Mono;letter-spacing:1.1px;text-transform:uppercase}
 .brief67 .label67{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .brief67 .label67 span{margin-left:auto;color:#ffda93}
 .brief67 h3{font-size:clamp(19px,3vw,24px);letter-spacing:-.35px;line-height:1.32;margin:10px 0;color:#f3f9ff}
 .brief67 h4{margin:19px 0 7px}
-.brief67 header time,.brief67 header .by67{display:block;color:#bcd2e4;font-size:13px;margin-top:5px}
+.brief67 header time,.brief67 header .by67{display:block;color:#bcd2e4;font-size:12px;margin-top:5px}
 .brief67 .metrics67{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr));gap:8px;margin-top:12px}
 .brief67 .metrics67 div{background:#132434;border:1px solid #233c50;padding:11px 14px;border-radius:10px}
 .brief67 .metrics67 small{color:#aec3d5;letter-spacing:.6px;display:block}
-.brief67 .metrics67 b{display:block;font-size:18px;line-height:1.3;margin-top:6px;color:#fff0cb}
+.brief67 .metrics67 b{display:block;font-size:17px;line-height:1.3;margin-top:6px;color:#fff0cb}
 .brief67 dl{margin:0}
-.brief67 dl>div{display:grid;grid-template-columns:minmax(115px,28%) minmax(0,1fr);padding:9px 0;border-bottom:1px solid #213346;gap:10px;font-size:14px}
+.brief67 dl>div{display:grid;grid-template-columns:minmax(115px,28%) minmax(0,1fr);padding:9px 0;border-bottom:1px solid #213346;gap:10px;font-size:13px}
 .brief67 dt{color:#a1b7cd}
 .brief67 dd{margin:0;white-space:pre-wrap}
 #body .brief67 p{white-space:pre-line;margin:8px 0 12px;color:#c6d6e6}
-#body .brief67 .caution67{padding:10px 13px;border-left:2px solid #ffcb7d;background:#e9b55409;color:#e7d4b5;font-size:14px}
+#body .brief67 .caution67{padding:10px 13px;border-left:2px solid #ffcb7d;background:#e9b55409;color:#e7d4b5;font-size:13px}
 .brief67 details{margin:16px 0 8px;padding:13px;border:1px solid #273e53;border-radius:10px}
 .brief67 summary{cursor:pointer;color:#b5d2e7}
 .brief67 textarea{width:100%;min-height:165px;white-space:pre-wrap}
-@media(max-width:540px){.brief67 dl>div{grid-template-columns:1fr;gap:3px}.brief67 header{padding:13px}.brief67 .metrics67{grid-template-columns:repeat(2,minmax(0,1fr))}.brief67 .metrics67 div{padding:9px}.brief67 .metrics67 b{font-size:16px}.brief67 .label67 span{margin-left:0}}
+@media(max-width:540px){.brief67 dl>div{grid-template-columns:1fr;gap:3px}.brief67 header{padding:13px}.brief67 .metrics67{grid-template-columns:repeat(2,minmax(0,1fr))}.brief67 .metrics67 div{padding:9px}.brief67 .metrics67 b{font-size:15px}.brief67 .label67 span{margin-left:0}}
 .six .countyMap67 path{cursor:pointer;stroke:#091725;stroke-width:1;stroke-linejoin:round}
 .six .countyMap67 path:hover,.six .countyMap67 path.chosen{stroke:#ffe6a2;stroke-width:3;filter:brightness(1.25)}
 #body .item .meta{flex-wrap:wrap}
@@ -59,7 +59,7 @@
 @media(max-width:1420px){#top #nav #crimeHub{display:none}}
 @media(max-width:1190px){#top #nav #feedHub{display:none}}
 @media(max-width:920px){#top #nav #future6,#top #nav #timeHub,#top #nav [data-screen="cams"]{display:none}}
-@media(min-width:1561px) and (max-width:1800px){#top #nav{gap:14px;font-size:13px}#top #search{max-width:155px}}
+@media(min-width:1561px) and (max-width:1800px){#top #nav{gap:14px;font-size:12px}#top #search{max-width:155px}}
 
 #top #nav{min-width:0;overflow-x:auto;scrollbar-width:thin}#top #nav button{flex-shrink:0}
 #top #nav #areaHub,#areaSide,#drawTools #reportDraft{color:#78f4cf}

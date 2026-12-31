@@ -1,0 +1,21 @@
+/* Omniscope 7.2 Cameras/Radio */
+.camRadioToggle{display:flex;gap:8px;margin:0 0 14px}
+.camRadioToggle button{flex:1;padding:12px;font-size:16px;font-weight:700;border-radius:10px;
+  border:1px solid #2b4a63;background:#0b1826;color:#cfe8f5;cursor:pointer}
+.camRadioToggle button.chosen{background:#0e4d64;border-color:#49e1c1;color:#fff}
+#radioPlayer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;margin:10px 0;
+  border:1px solid #2b4a63;border-radius:10px;background:#081423;position:sticky;top:0;z-index:2}
+#radioNow{font-weight:700;color:#fff}
+#radioStatus{color:#49e1c1;font-size:12px}
+.radioCard{display:flex;justify-content:space-between;gap:12px;align-items:center;
+  padding:10px 12px;margin:6px 0;border:1px solid #1d3448;border-radius:10px;background:#0a1624}
+.radioCardMain{display:flex;flex-direction:column;gap:2px;min-width:0}
+.radioCardMain small{color:#9db8c9}
+.radioNote{color:#f1c570!important}
+.radioCardBtns{display:flex;gap:6px;flex-shrink:0}
+.radioBtn{padding:8px 14px;border-radius:8px;border:1px solid #2b4a63;background:#0e2a3d;
+  color:#dff3ff;cursor:pointer;text-decoration:none;font-weight:600;white-space:nowrap}
+.radioBtn:hover{border-color:#49e1c1}
+.radioPlay{background:#0e4d64}
+.radioOpen{background:#3d2a0e}
+@media(max-width:700px){.radioCard{flex-direction:column;align-items:stretch}}

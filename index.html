@@ -6,41 +6,40 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Omniscope 7.1 · Global Intelligence</title>
+    <title>Omniscope 8.6.3 · Global Intelligence</title>
     <meta name="theme-color" content="#060b13" />
     <link rel="icon" href="assets/OmniscopeLogo.webp" />
     <link rel="stylesheet" href="style.css" />
     <link rel="preload" as="image" href="assets/earth-night.jpg" />
-    <script defer src="assets/fflate.js"></script>
-    <script defer src="assets/icons.js"></script>
-    <script defer src="assets/satellite.min.js"></script>
+    <script defer src="assets/fflate.js?v=863"></script>
+    <script defer src="assets/icons.js?v=863"></script>
+    <script defer src="assets/satellite.min.js?v=863"></script>
     <link rel="stylesheet" href="vendor/maplibre.css" />
     <link rel="stylesheet" href="age4.css" /><link rel="stylesheet" href="time.css" /><link rel="stylesheet" href="analysis.css" />
-    <script defer src="vendor/supercluster.js"></script>
-    <script defer src="snapshot.js"></script>
-    <script defer src="routing.js"></script><script defer src="health.js"></script>
-    <script defer src="app.js"></script>
-    <script defer src="cartography.js"></script>
-    <script defer src="feeds.js"></script>
-    <script defer src="live.js"></script>
-    <script defer src="intel.js"></script>
-    <script defer src="coverage.js"></script>
-    <script defer src="engine.js"></script>
-    <script defer src="systems.js"></script>
-    <script defer src="time.js"></script><script defer src="vendor/turf.js"></script><script defer src="patterns.js"></script><script defer src="analysis.js"></script><script defer src="globe.js"></script>
-    <script defer src="layers.js"></script>
-  <link rel="stylesheet" href="six.css"/><script defer src="six.js"></script><script defer src="monitor.js"></script><script defer src="streams.js"></script><link rel="stylesheet" href="omniscope.css"><script defer src="reports.js"></script><link rel="stylesheet" href="layers68.css"><script defer src="facilities.js"></script><script defer src="layerPanel.js"></script></head>
+    <script defer src="vendor/supercluster.js?v=863"></script>
+    <script defer src="snapshot.js?v=863"></script>
+    <script defer src="routing.js?v=863"></script><script defer src="health.js?v=863"></script>
+    <script defer src="reportBackup812.js?v=863"></script><script defer src="cameraBackup812.js?v=863"></script><script defer src="webcams-data.js?v=863"></script><script defer src="webcams.js?v=863"></script><script defer src="app.js?v=863"></script>
+    <script defer src="cartography.js?v=863"></script>
+    <script defer src="feeds.js?v=863"></script>
+    <script defer src="live.js?v=863"></script>
+    <script defer src="intel.js?v=863"></script>
+    <script defer src="coverage.js?v=863"></script>
+    <script defer src="engine.js?v=863"></script>
+    <script defer src="systems.js?v=863"></script>
+    <script defer src="time.js?v=863"></script><script defer src="vendor/turf.js?v=863"></script><script defer src="patterns.js?v=863"></script><script defer src="analysis.js?v=863"></script><script defer src="globe.js?v=863"></script>
+    <script defer src="layers.js?v=863"></script>
+  <link rel="stylesheet" href="six.css?v=863"/><script defer src="six.js?v=863"></script><script defer src="chaos862.js?v=863"></script><link rel="stylesheet" href="adaptive863.css?v=863"><script defer src="adaptive863.js?v=863"></script><script defer src="pilot861.js?v=863"></script><script defer src="monitor.js?v=863"></script><script defer src="streams.js?v=863"></script><link rel="stylesheet" href="omniscope.css"><script defer src="reports.js?v=863"></script><link rel="stylesheet" href="layers68.css?v=863"><script defer src="facilities.js?v=863"></script><script defer src="hurricane.js?v=863"></script><script defer src="layerPanel.js?v=863"></script><link rel="stylesheet" href="radio.css"><script defer src="radio.js?v=863"></script><script defer src="satdata.js?v=863"></script><script defer src="forecast.js?v=863"></script><link rel="stylesheet" href="atlas.css"><script defer src="atlas-core.js?v=863"></script><script defer src="atlas-map.js?v=863"></script><script defer src="streets81.js?v=863"></script></head>
   <body>
     <header id="top">
       <button id="home" aria-label="Omniscope home">
-        <span class="omniSeal"><img src="assets/OmniscopeLogo.webp" alt=""></span><span class="brand67">OMNI<b>SCOPE</b></span><small>7.1</small>
+        <span class="omniSeal"><img src="assets/OmniscopeLogo.webp" alt=""></span><span class="brand67">OMNI<b>SCOPE</b></span><small>8.6.3</small>
       </button>
-      <nav id="nav">
+      <nav id="nav"><a href="pulse.html" style="padding:9px;color:#66ead1">Pulse</a><a href="diplomat.html" style="padding:9px;color:#91ceff">Diplomat</a>
         <button class="selected" data-screen="globe">
           <i data-i="Earth"></i>Globe</button
         ><button data-screen="area" id="areaHub" title="Area Intelligence Report">Area report</button><button data-screen="topics">
-          <i data-i="Activity"></i>Intelligence</button
-        ><button data-screen="cams"><i data-i="Video"></i>Cameras</button
+          <i data-i="Activity"></i>Intelligence<span id="matches5" hidden></span></button
         ><button data-screen="feeds" id="feedHub">
           <i data-i="Radio"></i>Live feeds
         </button>
@@ -84,7 +83,7 @@
           <i data-i="Globe"></i>3D Globe</button
         ><button data-view="2"><i data-i="Map"></i>2D Map</button>
         <select hidden id="mapstyle" title="Basemap" aria-label="Basemap">
-          <option value="atlas">Vector atlas</option><option value="night">Night</option>
+          <option value="atlas">Auto streets</option><option value="night">Night</option>
           <option value="street">Streets</option>
           <option value="air">US aerial</option>
           <option value="viirs">VIIRS daily</option>
@@ -98,13 +97,18 @@
         <div class="heading">
           <i data-i="Layers"></i>
           <h2>Map layers</h2>
-          <button class="square" id="allLayers" title="Toggle all map layers on/off" role="switch" aria-checked="true"><i data-i="Layers"></i></button>
+          <button class="square" id="allLayers" title="Toggle all map layers on/off" role="switch" aria-checked="false"><i data-i="Layers"></i></button>
           <button class="square" id="foldLeft" title="Collapse layers">
             <i data-i="PanelLeftClose"></i>
           </button>
         </div>
+        <div id="cameraDock">
+          <button class="layer" style="--c:#f472b6" id="lyr-cameras" role="switch" aria-checked="false" title="Cameras on map and globe">
+            <i data-i="Video"></i>Cameras<small id="cnt-cameras">Loading…</small><span class="toggle"></span></button>
+          <button id="camBrowse812">Browse</button>
+        </div>
         <div id="scrollLayers">
-          <div class="enter6"><button data-screen="foresight"><i data-i="Activity"></i>Foresight</button><button data-screen="crimeForecast"><i data-i="ShieldAlert"></i>Crime outlook</button></div><button class="layer" data-screen="area" id="areaSide"><i data-i="Crosshair"></i>Area Intelligence Report<small>7.1</small></button><button class="layer" data-screen="plan" id="planSide"><i data-i="ChartSpline"></i>Engineering &amp; business<small>7.1</small></button><button class="layer" data-screen="recovery" id="resSide"><i data-i="Map"></i>Disaster recovery<small>7.1</small></button><button class="layer" id="streamsHub"><i data-i="Radio"></i>Data streams<small>Browse</small></button><div id="labButtons"><button data-screen="history"><i data-i="History"></i>History</button><button data-screen="analysis"><i data-i="Activity"></i>Analysis<span id="matches5" hidden></span></button></div><button id="clearArea" hidden></button>
+          <button id="clearArea" hidden></button>
           <div id="visuals">
           <div class="eyebrow">Visualization</div>
           <div class="vgroup"><button id="groups">Clusters</button><button id="dots">Points</button><button id="density">Density</button></div>
@@ -125,16 +129,11 @@
             <i data-i="Radar"></i>Weather radar<small></small
             ><span class="toggle"></span>
           </button>
-        <div id="geography">
-          <button
-            id="topics"
-            data-screen="topics"
-            class="layer"
-            style="--c: #4dddf7"
-          >
-            <i data-i="Database"></i>Data layers<small>Explore</small
-            ><i data-i="ChevronRight"></i>
-          </button>
+        <div id="geography"><button class="layer" style="--c:#36ccff" id="a81-water" data-atlas81="water" role="switch" aria-checked="false" title="Rivers, lakes & streams"><i data-i="Waves"></i>Rivers, lakes & streams<span class="toggle"></span></button><button class="layer" style="--c:#bbaeef" id="a81-basin" data-atlas81="basin" role="switch" aria-checked="false" title="Watersheds"><i data-i="Waves"></i>Watersheds<span class="toggle"></span></button><button class="layer" style="--c:#61dfa0" id="a81-wet" data-atlas81="wet" role="switch" aria-checked="false" title="Wetlands"><i data-i="Waves"></i>Wetlands<span class="toggle"></span></button><button class="layer" style="--c:#ffce79" id="a81-nav" data-atlas81="nav" role="switch" aria-checked="false" title="Navigable waterways"><i data-i="Waves"></i>Navigable waterways<span class="toggle"></span></button><button class="layer" style="--c:#70d6ff" id="a81-conditions" data-atlas81="conditions" role="switch" aria-checked="false" title="Observations & forecasts"><i data-i="Waves"></i>Observations & forecasts<span class="toggle"></span></button><button class="layer" style="--c:#ff7d88" id="a81-flood" data-atlas81="flood" role="switch" aria-checked="false" title="Flood hazard zones"><i data-i="Waves"></i>Flood hazard zones<span class="toggle"></span></button><button class="layer" style="--c:#d1ed68" id="a81-quality" data-atlas81="quality" role="switch" aria-checked="false" title="Water quality"><i data-i="Waves"></i>Water quality<span class="toggle"></span></button><button class="layer" style="--c:#ffdc8a" id="a81-plants" data-atlas81="plants" role="switch" aria-checked="false" title="Generating facilities"><i data-i="Zap"></i>Generating facilities<span class="toggle"></span></button><button class="layer" style="--c:#ffa966" id="a81-county" data-atlas81="county" role="switch" aria-checked="false" title="County outage areas"><i data-i="Zap"></i>County outage areas<span class="toggle"></span></button><button class="layer" id="atlasWater" title="Search waterways"><i data-i="Search"></i>Search waterways</button><button class="layer" id="atlasPlants" title="Plant directory & filters"><i data-i="Search"></i>Plant directory & filters</button><button class="layer" id="atlasGrid" title="Regional electricity"><i data-i="Search"></i>Regional electricity</button><button class="layer" id="atlasCounty" title="County outage history"><i data-i="Search"></i>County outage history</button>
+          
+          <button class="layer" style="--c:#80efd4" id="pilotHub" data-screen="foresight" title="Foresight · weather-related county power outage probabilities"><i data-i="Activity"></i>Outage forecast<small>TX · LA · TN</small><i data-i="ChevronRight"></i></button>
+          <button id="hurricane" class="layer" role="switch" aria-checked="false" style="--c:#48dfcf" title="NOAA tropical cyclones, forecasts and development outlooks"><i data-i="Waves"></i>Hurricane<small id="nhcCount">NOAA</small><span class="toggle"></span></button>
+          <button id="nhcDesk" class="layer" style="--c:#48dfcf" title="Hurricane tracks, winds and storm surge"><i data-i="List"></i>Storm products<small>NHC</small><i data-i="ChevronRight"></i></button>
           <button id="bounds" class="layer" style="--c: #94c9ff">
             <i data-i="Map"></i>Boundaries<small id="boundsCount"></small
             ><i data-i="ChevronRight"></i>
@@ -167,16 +166,14 @@
           <button class="layer" style="--c: #2ee6bf" id="lyr-ships" role="switch" aria-checked="false" title="Vessel positions (AIS archive)">
             <i data-i="Ship"></i>Ships<small id="cnt-ships"></small><span class="toggle"></span>
           </button>
-          <button class="layer" style="--c: #f472b6" id="lyr-cameras" role="switch" aria-checked="false" title="Public agency cameras — click a dot">
-            <i data-i="Video"></i>Cameras<small id="cnt-cameras"></small><span class="toggle"></span>
-          </button>
+          <button class="layer" id="webcamDirectory"><i data-i="Video"></i>US webcam directory</button>
           <button class="layer" style="--c: #fb923c" id="lyr-flock" role="switch" aria-checked="false" title="Flock Safety license-plate readers (OpenStreetMap)">
             <i data-i="Binoculars"></i>Flock ALPR<small id="cnt-flock"></small><span class="toggle"></span>
           </button>
           <button class="layer" style="--c: #facc15" id="lyr-lightning" role="switch" aria-checked="false" title="GOES GLM lightning snapshot">
             <i data-i="CloudLightning"></i>Lightning<small id="cnt-lightning"></small><span class="toggle"></span>
           </button>
-          <button class="layer" style="--c: #38bdf8" id="lyr-gauges" role="switch" aria-checked="false" title="USGS stream gauges nationwide">
+          <button class="layer" style="--c: #38bdf8" id="lyr-gauges" role="switch" aria-checked="false" title="USGS stream gauges nationwide with live water readings and marine alerts in Live mode">
             <i data-i="Gauge"></i>River gauges<small id="cnt-gauges"></small><span class="toggle"></span>
           </button>
           <button class="layer" style="--c: #ff6b35" id="lyr-perimeters" role="switch" aria-checked="false" title="NIFC/WFIGS wildfire perimeters">
@@ -213,6 +210,8 @@
           <button class="layer" style="--c: #a3e635" id="lyr-disease" role="switch" aria-checked="false" title="Bulletin area centers only. Open Health bulletins to see all reports.">
             <i data-i="HeartPulse"></i>Disease &amp; outbreaks<small id="cnt-disease"></small><span class="toggle"></span>
           </button>
+          <button class="layer" style="--c: #22ff88" id="forecastHub" title="Chronos forecast 1/6/24/72h"><i data-i="Activity"></i>Forecast<small>Chronos</small></button>
+          <button class="layer" style="--c: #22ff88" id="satDataHub" title="GOES/Himawari imagery, solar wind, Sentinel/Landsat, SST, night lights"><i data-i="Satellite"></i>Satellite data<small>Browse</small></button>
           <button class="layer" style="--c: #7CFC00" id="issPasses" title="ISS passes over Gallatin, TN">
             <i data-i="Satellite"></i>ISS passes<small>Gallatin</small>
           </button>
@@ -244,7 +243,7 @@
           ><button id="archiveMode">Archive</button
           ><button id="health" data-screen="feeds">Feeds</button>
         </div>
-        <div id="origin"></div><div class="tabs" id="tabs">
+        <div id="origin"></div><div id="status812" hidden><span></span><button id="retry812">Retry live</button></div><div class="tabs" id="tabs">
           <button data-feed="high" class="current">Highlights</button
           ><button data-feed="new">Latest</button
           ><button data-feed="saved"><i data-i="Bookmark"></i>Saved</button>

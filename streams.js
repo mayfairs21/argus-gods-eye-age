@@ -61,7 +61,7 @@ const STREAMS=(()=>{
    if(a.group66){group=a.group66;current=sources()[0]}else current=a.stream
    search='';page=0;render()
  })
- $('#streamsHub').onclick=()=>open()
+ // Accessed through the Intelligence catalog.
  setInterval(()=>{if(!document.hidden&&$('#streams66'))open(true)},900000)
  return {open}
 })()

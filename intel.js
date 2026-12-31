@@ -963,7 +963,7 @@ function intelligence() {
   show(
     'Intelligence · Data layers',
     '<div class="bar">' +
-      btn('currentCatalog', 'List', 'Current map catalog') +
+      btn('streamsHub','Radio','Data streams') + btn('analysis860','Activity','Analysis') + btn('currentCatalog', 'List', 'Current map catalog') +
       btn(
         'driveAll',
         'Database',
@@ -1002,6 +1002,8 @@ function intelligence() {
       '</div>',
     true,
   )
+  $('#streamsHub').onclick=()=>STREAMS.open()
+  $('#analysis860').onclick=()=>MON.open()
   $('#currentCatalog').onclick = () =>
     topicMode ? topicMode.back() : catalog('intel')
   $('#driveAll').onclick = () => browse('every')

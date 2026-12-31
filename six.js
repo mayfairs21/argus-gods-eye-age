@@ -365,7 +365,7 @@ const SIX=(()=>{
    <small>Monthly inputs · ${countyCrime?'county aggregate file':'Gallatin FBI feed or an agency totals file'}. Headlines and dispatches are excluded.</small></div></div></div>`
  }
  function render(){
-   show('Omniscope   /   FORESIGHT',`<div class="six"><nav>${tabs.map((a,i)=>button('tab-'+i,a,tab===i)).join('')}</nav><article>
+   show('Omniscope   /   FORESIGHT',`<div class="six"><nav><button data-screen="foresight">Power pilot ↗</button>${tabs.map((a,i)=>button('tab-'+i,a,tab===i)).join('')}</nav><article>
    ${tab===6?'':`<div class="between" style="margin-bottom:16px"><span class="tag">${d.archived?'Archived simulation':Date.now()/1000-d.t>2100?'Stale issue':'Issued'} · ${time(d.t)}</span><small>Experimental · Use official alerts for safety decisions</small></div>`}
    ${[timeline,radar,globalRisk,scenario,scores,learning,crimeOutlook][tab]()}</article></div>`,true)
    $('#body .six nav .on')?.scrollIntoView({block:'nearest',inline:'nearest'})

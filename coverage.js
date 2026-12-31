@@ -9,7 +9,6 @@ const coverageDefs = [
   ['stateboards','Official alert directories','ShieldAlert',7,'Direct agency links, including Tennessee, Missouri, Texas, Ohio and Arizona. Choose a directory and open its source.'],
   ['airquality','AirNow monitoring stations','Gauge',5,'Preliminary hourly concentrations from AirNow and its reporting partners. Units differ by pollutant. These are not AQI scores.'],
   ['crests','U.S. river forecasts','Waves',5,'NOAA forecast maxima at or above action stage. Check forecast time, units and local thresholds.'],
-  ['airports','Airport weather worldwide','Plane',5,'Latest METARs in the NOAA cache. Search an airport ID, visibility or flight category.'],
   ['aloft','Pilot & aircraft weather reports','CloudLightning',5,'Reported turbulence, icing, wind and temperature aloft. Reports may be approximate.'],
   ['seaobs','Buoys & coastal stations','Waves',1,'NOAA NDBC station readings including waves, wind, pressure and water temperature.'],
   ['crossings','U.S. land border wait times','TrafficCone',7,'CBP delays by crossing, lane and vehicle class. Source timestamps use local time. No coordinates supplied.'],

@@ -2,11 +2,12 @@
 
 All versions in Drive folder **Argus Gods Eye AGE software**
 (`1dfXdwfFi2Ox3v_kZhPd4sauxMngcYq7L`). Text source in repo where feasible;
-full zips (binaries/data snapshots) in Drive. Repo root = live 7.1 site text.
+full zips (binaries/data snapshots) in Drive. Repo root = 8.6.3 site text (text source only; full zip incl. data/binaries in Drive).
 
 | Version | Drive file | In repo |
 |---|---|---|
-| 7.1 | [Omniscope-7.1.zip](https://drive.google.com/file/d/1NSko7pjk7PxzT_N4c2bn_YkTibNqacrY/view) | root + versions/7.1 |
+| 8.6.3 | [Omniscope-8.6.3.zip](https://drive.google.com/file/d/1FKr7xDIE8WGksER3Y9ZG12WG4t3a-QyQ/view) | root + versions/8.6.3 |
+| 7.1 | [Omniscope-7.1.zip](https://drive.google.com/file/d/1NSko7pjk7PxzT_N4c2bn_YkTibNqacrY/view) | versions/7.1 |
 | 7.0 | [Omniscope-7.0.zip](https://drive.google.com/file/d/1JQHqIRyPB6uIFo59kRerHCSBBzXpvz5o/view) | versions/7.0 |
 | 6.9 | [Omniscope-6.9.zip](https://drive.google.com/file/d/1o3R8Miy40rnzD-MvnKq7JzjPg1qucupJ/view) | versions/6.9 |
 | 6.8 | [Omniscope-6.8.zip](https://drive.google.com/file/d/1McnLpvKuqtquTr3hBDnmofnGdxuy0FF4/view) | versions/6.8 |

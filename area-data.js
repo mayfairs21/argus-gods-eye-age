@@ -64,10 +64,10 @@ const AreaData=(()=>{
         db.forecast=d
         return {rows:d.eligible,time:d.t}
       }),
-      ...[['gauges','gauge','USGS stations'],['coverage-airports','station','Aviation weather stations'],['coverage-crests','crest','River forecast centers']].map(([path,kind,title])=>run(title,'data/'+path+'.json',async()=>{
+      ...[['gauges','gauge','USGS stations'],['coverage-crests','crest','River forecast centers']].map(([path,kind,title])=>run(title,'data/'+path+'.json',async()=>{
         const d=await g('data/'+path+'.json')
         const a=(d.events||d.rows).filter(r=>P.coord(P.location(r)))
-        db.items.push(...a.map(r=>A.record({id:r.id,name:kind==='station'?r.city:r.title,time:r.ts||d.generated,source:r.source,url:r.url||(r.props?.site?'https://waterdata.usgs.gov/monitoring-location/USGS-'+r.props.site+'/':undefined),lon:r.lon,lat:r.lat,notes:r.props?.max_value_timestep},kind)))
+        db.items.push(...a.map(r=>A.record({id:r.id,name:r.title,time:r.ts||d.generated,source:r.source,url:r.url||(r.props?.site?'https://waterdata.usgs.gov/monitoring-location/USGS-'+r.props.site+'/':undefined),lon:r.lon,lat:r.lat,notes:r.props?.max_value_timestep},kind)))
         return {rows:a.length,time:d.generated}
       })),
       run('NIFC fire perimeters','data/perimeters.json',async()=>{

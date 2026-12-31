@@ -115,6 +115,7 @@
     d.exercise=demo
     report=d
     $('panel').innerHTML=V.render(d)
+    if(!demo)AtlasReport81.mount($('panel'),zone,d)
     $('legend').innerHTML='<span><i class="dot" style="background:#72f6ce"></i>Boundary</span>'+V.groups.filter(g=>g[2].some(k=>d.counts[k])).map(([s,c])=>'<span><i class="dot" style="background:'+c+'"></i>'+s+'</span>').join('')
     map.osm=!!results.osm?.items
     updateDraw()
@@ -146,7 +147,7 @@
     const a=document.createElement('a')
     const payload=geometry?{...zone,properties:{name:report.name,exercise:demo}}:report
     a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:geometry?'application/geo+json':'application/json'}))
-    a.download=(demo?'EXERCISE-':'')+(report.name.replace(/[^a-z0-9_-]+/gi,'-').slice(0,75)||'Area')+(geometry?'.geojson':'-Omniscope-7.1.json')
+    a.download=(demo?'EXERCISE-':'')+(report.name.replace(/[^a-z0-9_-]+/gi,'-').slice(0,75)||'Area')+(geometry?'.geojson':'-Omniscope-8.6.3.json')
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }
   function online(){

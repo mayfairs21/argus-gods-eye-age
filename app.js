@@ -181,7 +181,7 @@ let types = [
   icon,
   c,
   keys: keys.split(' '),
-  on: i !== 6,
+  on: false,
 }))
 const satIdx = () => types.findIndex((t) => t.keys.includes('satellite'))
 let events = [],
@@ -200,7 +200,7 @@ let events = [],
   now = 0,
   span = 6,
   portion = 1,
-  visible = [],
+  visible = [], intelRows = [],
   byType = [],
   saved = new Set(read('saved', [])),
   disabled = new Set(),
@@ -218,8 +218,8 @@ const prefs = {
   orbits: true,
   labels: true,
   glow: true,
-  cables: false,
   ...read('prefs', {}),
+  cables: false,
 }
 const regions = new Intl.DisplayNames('en', { type: 'region' }),
   country = (e) => (/^[A-Z]{2}$/.test(e.country) ? regions.of(e.country) : '')
@@ -290,7 +290,7 @@ const tags = {
   aircraft: 'Aircraft',
   tn_nws_alert: 'Weather alert',
   aircraft_mil: 'Military aircraft',
-  camera: 'Traffic camera',
+  camera: 'Public camera',
   satellite: 'Satellite',
   sanctioned_vessel: 'Unverified profile',
   wanted_biometric: 'FBI notice',
@@ -437,9 +437,12 @@ function refresh(rebuild = true) {
   counts = types.map(() => 0)
   byType = types.map(() => [])
   visible = []
+  intelRows = []
+  if(types===publicTypes)gaugesLive.on=!!extraOn.gauges
   for (const e of pool)
     if (topicMode || (e.ts <= now && (!HIST.active || HIST.inTrail(e)))) {
       if (counts[e.k] == null) continue
+      intelRows.push(e)
       counts[e.k]++
       if (types[e.k]?.on) {
         byType[e.k].push(e)
@@ -492,7 +495,6 @@ function highlights(list) {
     'marine_alert',
     'storm_track',
     'fire_report',
-    'airport_weather',
     'maritime_warning',
     'wildfire',
     'airspace_closure',
@@ -523,7 +525,7 @@ function renderFeed() {
           .reverse()
           .map((id) => idmap.get(id))
           .filter(Boolean)
-      : visible
+      : intelRows
   if (feedLayer !== -1) a = a.filter((e) => e.k === feedLayer)
   if (feedType === 'high') a = highlights(a)
   set(
@@ -564,7 +566,7 @@ function feedMode(k) {
 $('#filters').onclick = () => {
   show(
     'Filter intel feed',
-    '<p>Choose a layer to narrow the feed. Map layers and severity settings also apply to Highlights and Latest.</p>' +
+    '<p>Choose a layer to narrow the feed. Time and severity filters apply independently of map visibility.</p>' +
       [-1, ...types.keys()].filter((i) => i !== satIdx())
         .map(
           (i) =>
@@ -581,7 +583,6 @@ $('#filters').onclick = () => {
     (b) =>
       (b.onclick = () => {
         feedLayer = +b.dataset.fl
-        if (feedLayer >= 0) types[feedLayer].on = true
         closePanel()
         refresh()
         feedMode(feedType)
@@ -598,7 +599,7 @@ function histogram() {
     bins = Array(n).fill(0),
     t = until - span * 3600
   for (let e of pool)
-    if (types[e.k]?.on)
+    if (types[e.k])
       bins[Math.min(n - 1, Math.floor(((e.ts - t) / (3600 * span)) * n))]++
   c.width = w * 2
   c.height = h * 2
@@ -732,12 +733,12 @@ async function downloadBundle(withData, b) {
   b.textContent = 'Preparing ZIP…'
   try {
     const files = [
-      'index.html','area.html','area.css','area-core.js','area-data.js','area-report.js','area.js','planning.html','plan.css','plan-core.js','plan-data.js','plan.js','planning/markets.json','planning/bridges.json','planning/field.json','planning/projects.json','recovery.html','recovery.css','recovery-core.js','recovery-data.js','recovery-map.js','recovery.js','facilities.js','layerPanel.js','layers68.css',
-      ...['index.json','Atlas-attribution.txt','Atlas-terms.txt','Global-map-license.txt','CDLA.txt'].map(x=>'assets/facilities/'+x),'reports.js','omniscope.css','routing.js','six.css','six.js','monitor.js','health.js','streams.js','assets/risk-map.json','analysis.js','patterns.js','analysis.css','vendor/turf.js','vendor/turf-LICENSE.txt','time.js','time.css','systems.js','engine.js','age4.css','assets/earth-day.jpg','assets/wind.json','assets/land.json',
+      'index.html','globe.html','diplomat.html','DIPLOMAT.txt',...['core.js','ui.js','directory.json','QCRI-LICENSE.txt','style.css','english.json','sources.json','countries.json','archive.json','snapshot.json'].map(x=>'diplomat/'+x),'pulse.html','pulse.js','desk.js','desk.css','sample.json','README-7.4.txt','radio.js','radio.css','area.html','area.css','area-core.js','area-data.js','area-report.js','area.js','planning.html','plan.css','plan-core.js','plan-data.js','plan.js','planning/markets.json','planning/bridges.json','planning/field.json','planning/projects.json','recovery.html','recovery.css','recovery-core.js','recovery-data.js','recovery-map.js','recovery.js','facilities.js','layerPanel.js','layers68.css',
+      ...['index.json','Atlas-attribution.txt','Atlas-terms.txt','Global-map-license.txt','CDLA.txt'].map(x=>'assets/facilities/'+x),'reports.js','omniscope.css','routing.js','six.css','six.js','chaos862.js','pilot861.js','monitor.js','health.js','streams.js','assets/risk-map.json','analysis.js','patterns.js','analysis.css','vendor/turf.js','vendor/turf-LICENSE.txt','time.js','time.css','systems.js','engine.js','age4.css','assets/earth-day.jpg','assets/wind.json','assets/land.json',
       'vendor/maplibre.js','vendor/maplibre.css','vendor/deck.min.js','vendor/supercluster.js',
       'vendor/supercluster-LICENSE.txt','vendor/maplibre-gl-LICENSE.txt','vendor/deck-LICENSE.txt','vendor/kdbush-LICENSE.txt',
-      'README.txt',
-      'app.js','snapshot.js','coverage.js','layers.js',
+      'README.txt','atlas-core.js','atlas-map.js','atlas-report.js','streets81.js','atlas.css','forecast.js','satdata.js',
+      'app.js','hurricane.js','webcams.js','webcams-data.js','camera-audit.csv','cameraBackup812.js','reportBackup812.js','snapshot.js','coverage.js','layers.js',
       'live.js',
       'intel.js',
       'assets/agency.json',
@@ -767,7 +768,7 @@ async function downloadBundle(withData, b) {
         'assets/orbitron-LICENSE.txt',
         'assets/orbitron.woff2',
         'assets/satellite.js-LICENSE.txt',
-        'assets/satellite.min.js',
+        'assets/satellite.min.js','assets/orbits.gz',
         'assets/three-globe-LICENSE.txt',
       ],
       ...(withData
@@ -791,8 +792,11 @@ async function downloadBundle(withData, b) {
     ]
     if (withData) {
       const manifest=await get('data/files.json')
+      const atlasFiles=await get('atlas/files.json')
       files.splice(files.findIndex(p=>p.startsWith('data/')))
       files.push('data/files.json',...manifest.map(name=>'data/'+name))
+      files.push('atlas/files.json',...atlasFiles.map(x=>'atlas/'+x))
+      files.push(...['chaos-score.json', 'chaos-pairs.csv.gz', 'chaos-latest.bin', 'chaos-2024091000.bin', 'chaos-2024092600.bin', 'chaos-2024122600.bin', 'chaos-2025031400.bin', 'chaos-2025040200.bin', 'chaos-2025040400.bin', 'chaos-2025070300.bin', 'chaos-2025070500.bin', 'replay-2025031400.json', 'replay-2025040200.json', 'replay-2025040400.json', 'replay-2025070300.json', 'replay-2025070500.json','pilot-areas.json','pilot-context.json','pilot-score.json','pilot-latest.json','pilot-ledger.csv.gz','replay-2024091000.json','replay-2024092600.json','replay-2024122600.json'].map(x=>'foresight/'+x))
       const future=await get('foresight/index.json')
       if(future.countyFile)files.push('foresight/'+future.countyFile)
       files.push('foresight/index.json','foresight/crime.json','foresight/state-crime.csv','foresight/services.json','foresight/streams.json','foresight/flood-replay.gz','foresight/road-replay.gz',...future.ledger.map(f=>'foresight/'+f))
@@ -895,7 +899,7 @@ function layerSettings() {
       '</div><p class="note">Choose which records appear within each layer. Satellite positions are independent of severity.</p>' +
       types
         .map((t, i) =>
-          i === 2
+          i === satIdx()
             ? ''
             : '<h3 class="section" style="color:' +
               t.c +
@@ -928,6 +932,7 @@ function layerSettings() {
   for (let a of ['enable', 'disable'])
     $('#' + a).onclick = () => {
       types.forEach((t) => (t.on = a === 'enable'))
+      if(types===publicTypes&&!!extraOn.gauges!==(a==='enable'))$('#lyr-gauges').click()
       disabled.clear()
       minimum = 0
       zone = null
@@ -940,7 +945,9 @@ function layerSettings() {
         let k = b.dataset.cat
         if (disabled.has(k)) {
           disabled.delete(k)
-          types[cats.find((c) => c[0] === k)[1]].on = true
+          const family=types[cats.find((c) => c[0] === k)[1]]
+          if(family===gaugesLive&&!extraOn.gauges)$('#lyr-gauges').click()
+          family.on=true
         } else disabled.add(k)
         b.setAttribute('aria-checked', !disabled.has(k))
         refresh()
@@ -962,9 +969,16 @@ $('#powerOutages').onclick = async () => {
       // MassOutage snapshot first (fuller coverage), ODIN fallback
       let snap = await (await fetch('data/power-outages.json')).json()
       if (snap.events?.length) {
-        outages = snap.events.map((e) => ({ ...e, k: 7, snapshotTime:true, ts: snap.generated }))
+        const totals=new Map()
+        for(const e of snap.events){
+          const fips=String(e.props?.fips||e.id.replace(/^massoutage-/,'' )).padStart(5,'0')
+          if(!/^\d{5}$/.test(fips)||!Number.isFinite(e.props.customers_out)||e.props.customers_out<0)continue
+          const ts=e.ts||snap.generated
+          if(!totals.has(fips)||ts>totals.get(fips).ts)totals.set(fips,{...e,k:7,snapshotTime:true,ts,fips})
+        }
+        outages = [...totals.values()]
         outages.forEach((e) => idmap.set(e.id, e))
-        $('#powerCount').textContent = num(snap.count)
+        $('#powerCount').textContent = num(outages.reduce((s,e)=>s+e.props.customers_out,0))
         $('#powerOutages').title =
           'Nationwide power outages by county (MassOutage.com)'
         drawPoints()
@@ -1013,9 +1027,7 @@ $('#powerOutages').onclick = async () => {
         })
         .filter(Boolean)
       outages.forEach((e) => idmap.set(e.id, e))
-      $('#powerCount').textContent = num(
-        outages.reduce((s, e) => s + e.props.customers_out, 0),
-      )
+      $('#powerCount').textContent = num(outages.length)+' incidents'
     } catch {
       $('#powerCount').textContent = 'err'
     }
@@ -1052,7 +1064,7 @@ document.addEventListener('click', (e) => {
     else if (d.screen === 'area') location.href = flat ? 'area.html?lat='+lat+'&lon='+lon+'&z='+level : 'area.html'
     else if (d.screen === 'plan') location.href = 'planning.html'
     else if (d.screen === 'recovery') location.href = 'recovery.html'
-    else if (d.screen === 'foresight') SIX.open()
+    else if (d.screen === 'foresight') Pilot861.open()
     else if (d.screen === 'crimeForecast') SIX.open(6)
     else if (d.screen === 'topics') intelligence()
     else if (['feeds', 'space'].includes(d.screen))
@@ -1079,6 +1091,13 @@ const value = (v) =>
         : 'No'
       : String(v)
 function detail(e, back) {
+  if(e.fips&&e.category==='power_outage'&&window.Atlas81){National.load('counties').then(d=>{const r=d.find(x=>x[0]===e.fips);Atlas81.county({id:e.fips,name:r?.[1]||e.fips,state:r?.[2]||'US'})});return}
+  if(e.atlasClick){$('#tip').hidden=true;return e.atlasClick()}
+  if(e.category==='river_gauge'&&e.props?.site&&window.Atlas81){
+    const id=e.props.site
+    National.load('usgs.bin').then(d=>Atlas81.station({x:e.lon,y:e.lat,id,name:e.title,obs:d[id]?.[2]||{}})).catch(()=>notice('Measurements unavailable'))
+    return
+  }
   if (e.part != null && !e.props) {
     if (e.pendingFull) return
     e.pendingFull=true
@@ -1115,6 +1134,11 @@ function detail(e, back) {
   if(!cam&&!sat){
     show('Omniscope · Report',REPORTS.html(e,!!back),true)
     REPORTS.bind(e)
+    if(mapped && typeof nearbyPanel==='function'){
+      const host=document.createElement('div')
+      $('#copyStatus67').after(host)
+      nearbyPanel(host,e,()=>detail(e,back),broadArea)
+    }
   }else show(
     src,
     (back
@@ -1124,17 +1148,19 @@ function detail(e, back) {
       : '') +
       '<div style="color:' +
       (eventStyle(e)?.c || '#42dcff') +
-      ';display:flex;align-items:center;gap:8px;font-size:14px">' +
+      ';display:flex;align-items:center;gap:8px;font-size:13px">' +
       svg(eventStyle(e)?.icon || 'Video') +
       esc(tags[e.category] || pretty(e.category)) +
       '</div><p class="lead">' +
       esc(clean(e)) +
       '</p>' +
+      (e.webSource ? '<p class="note">USGS periodic imagery · Last reported observation '+esc(e.observed || 'unknown')+' · Image may be stale. <a target="_blank" rel="noreferrer" href="'+esc(e.webSource)+'">USGS station ↗</a></p>' : '') +
       (imgURL
-        ? '<img class="cam" id="camImage" referrerpolicy="no-referrer" alt="Traffic camera from ' +
+        ? '<img class="cam" id="camImage" referrerpolicy="no-referrer" alt="Camera from ' +
           esc(e.operator) +
           '"><div class="note" id="camMsg">Requesting an image from the operator…</div><div class="bar">' +
           btn('reloadCam', 'RefreshCw', 'Refresh') +
+          (back?.nextView?btn('nextView812','ChevronRight','Next camera'):'') +
           '<a class="btn" target="_blank" rel="noreferrer" href="' +
           imgURL +
           '">Open source ' +
@@ -1178,20 +1204,32 @@ function detail(e, back) {
   )
   if (back) $('#back').onclick = back
   if (imgURL) {
+    if(back?.nextView)$('#nextView812').onclick=back.nextView
     const img = $('#camImage'),
       msg = $('#camMsg')
+    let waiting
+    const checkImage=()=>{
+      clearTimeout(waiting)
+      waiting=setTimeout(()=>{
+        if(img.isConnected && !img.naturalWidth)msg.textContent='Still waiting on the operator. Try Open source or another nearby camera.'
+      },10000)
+    }
+    checkImage()
     img.onerror = () => {
+      clearTimeout(waiting)
       img.hidden = true
       msg.textContent =
         'No image returned. Try the operator’s source or another camera.'
     }
     img.onload = () => {
+      clearTimeout(waiting)
       img.hidden = false
       msg.textContent =
         'Operator image. Capture time and availability vary by source.'
     }
     $('#reloadCam').onclick = () => {
       msg.textContent = 'Requesting an image from the operator…'
+      checkImage()
       let u = new URL(e.stream_url)
       u.searchParams.set('t', Date.now())
       img.src = u.href
@@ -1236,6 +1274,7 @@ function detail(e, back) {
         return
       }
       if (topicMode && !events.includes(e) && !cam && !e.feed) changeMode(false)
+      if(cam && !HIST.active && !extraOn.cameras)$('#lyr-cameras').click()
       if (sat && (liveMode || HIST.active)) changeMode(false)
       if (e.feed && !liveMode) changeMode(true)
       if (!e.feed && !sat && !cam && liveMode) changeMode(false)
@@ -1275,6 +1314,9 @@ function saveJSON(list) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
+window.liveFeedTabs=(active)=>'<div class="camRadioToggle liveFeedTabs" role="tablist" aria-label="Live Feeds">'+
+ [['text','Text'],['cameras','Cameras'],['radio','Radio']].map(([k,label])=>'<button data-live-tab="'+k+'" role="tab" aria-selected="'+(k===active)+'"'+(k===active?' class="chosen"':'')+'>'+label+'</button>').join('')+'</div>';
+window.wireLiveFeedTabs=()=>{document.querySelectorAll('[data-live-tab]').forEach(b=>b.onclick=()=>{let k=b.dataset.liveTab;if(k==='text')openHub('local');else if(k==='cameras')catalog('cams');else window.OMNI_RADIO.open();});};
 function catalog(mode, near, initial = {}) {
   let cam = mode === 'cams',
     sat = mode === 'sat',
@@ -1298,7 +1340,7 @@ function catalog(mode, near, initial = {}) {
       ? 'Nearest cameras'
       : 'Nearest events'
     : cam
-      ? 'Public cameras'
+      ? 'Live feeds'
       : sat
         ? 'Satellite catalog'
         : src
@@ -1315,7 +1357,7 @@ function catalog(mode, near, initial = {}) {
         stat(events.filter((e) => e.severity >= 7).length, 'Severity 7+') +
         stat(cats.length, 'Categories')
       : sat
-        ? stat(sats.length, 'Satellites') + stat(groups.length, 'Groups')
+        ? stat(sats.length, 'Satellites') + stat(sats.filter(e=>e.accessible).length, 'Data-accessible (green)') + stat(groups.length, 'Groups')
         : stat(cams.length, 'Public cameras') +
           stat(groups.length, 'Operators') +
           stat(new Set(cams.map((e) => e.city)).size, 'City labels')
@@ -1331,10 +1373,11 @@ function catalog(mode, near, initial = {}) {
         ? 'Select a camera to request an image directly from its operator. Availability varies.'
         : 'Positions at ' +
           both(now, true) +
-          ', calculated from archived orbital data.'
+          ', calculated from orbital elements'+(orbitDate?' archived '+both(orbitDate,true):'')+'. Estimates become less reliable as the elements age.'
   show(
     title,
-    '<div class="bar">' +
+    (cam ? window.liveFeedTabs('cameras') + '<button class="btn" data-directory>US webcam directory ↗</button>' : '') +
+      '<div class="bar">' +
       top +
       '</div><p class="note">' +
       (near
@@ -1373,6 +1416,12 @@ function catalog(mode, near, initial = {}) {
       '</div><div id="out"></div><div class="pager"></div>',
     true,
   )
+  if(cam){
+    window.wireLiveFeedTabs()
+    const wall=$('#wall')
+    wall.reloadCatalog=()=>{if($('#wall')===wall)catalog(mode,near,snapshot())}
+  }
+  if(intel)$('#dl').reloadCatalog=()=>{if($('#dl')?.reloadCatalog)catalog(mode,near,snapshot())}
   $('#group').value = initial.group || ''
   $('#q').value = initial.q || ''
   if (intel && liveMode) $('#scope option[value=news]')?.remove()
@@ -1543,7 +1592,7 @@ function catalog(mode, near, initial = {}) {
       $('#back').onclick = () => catalog(mode, near, s)
       $('#rewall').onclick = () =>
         $$('.wall img').forEach((im, i) => {
-          if (shown[i].stream_url.startsWith('https://')) {
+          if (shown[i].stream_url?.startsWith('https://')) {
             let u = new URL(shown[i].stream_url)
             u.searchParams.set('t', Date.now())
             im.src = u.href
@@ -1570,6 +1619,11 @@ function searchBox(placeOnly = false) {
       '"></div><div id="matches"></div>',
   )
   let query = $('#query')
+  if(!placeOnly){
+    query.parentElement.insertAdjacentHTML('afterend','<div class="a81"><div class="ax"><button id="qWat">Search waterways</button><button id="qGen">Search plants</button></div></div>')
+    $('#qWat').onclick=()=>Atlas81.water(query.value)
+    $('#qGen').onclick=()=>Atlas81.directory(query.value)
+  }
   query.focus()
   query.oninput = () => {
     let q = query.value.trim().toLowerCase(),
@@ -1687,6 +1741,7 @@ $('#regions').onclick = () => searchBox(true)
 $('#menu').onclick = () =>
   show(
     'Omniscope',
+    '<a href="pulse.html" class="opt">Pulse</a><a href="diplomat.html" class="opt">Diplomat</a>' +
     $$('#nav button')
       .map(
         (b) =>

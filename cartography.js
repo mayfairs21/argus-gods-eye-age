@@ -11,11 +11,10 @@ const merc = (a) =>
   2
 const unmerc = (y) => Math.atan(Math.sinh((0.5 - y) * TAU)) / R
 const layersUS = {
-  states: true,
-  counties: true,
+  states: false,
+  counties: false,
   places: false,
-  names: true,
-  ...read('usLayers', {}),
+  names: false,
 }
 const catalogs = {},
   requests = {},
@@ -344,6 +343,7 @@ function requestTile(src) {
   return entry
 }
 function tileURL(type, z, x, y) {
+  if(type==='osm')return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
   if (imagery[type]) return earthTile(type, z, x, y)
   if (type === 'air')
     return (
@@ -383,7 +383,7 @@ function paintLayer(canvas, type) {
             : 8
           : type === 'air'
             ? 17
-            : 19),
+            : type==='osm' ? 19 : 16),
     ),
     n = 2 ** z,
     tile = world / n
@@ -420,6 +420,17 @@ function paintLayer(canvas, type) {
         ok++
         continue
       }
+      if (entry.fail && type==='osm') {
+        // A provider error should not leave a hole if Esri still has streets.
+        const sc=2**Math.max(0,z-16)
+        const alt=requestTile(tileURL('street',Math.min(16,z),Math.floor(X/sc),Math.floor(i/sc)))
+        if(alt.ok){
+          const part=alt.im.naturalWidth/sc
+          c.drawImage(alt.im,(X%sc)*part,(i%sc)*part,part,part,l,t,w,h)
+          ok++;fail++;continue
+        }
+        if(!alt.fail)pending++
+      }
       if (entry.fail) fail++
       else pending++
       if (type === 'wx') continue
@@ -454,21 +465,22 @@ function paintLayer(canvas, type) {
 }
 function paintTiles() {
   if (!flat) return
-  const vector = style==='atlas' && AGE4.atlas()
+  const vector = style==='atlas' && level<12 && AGE4.atlas()
   $('#atlas').hidden = !vector
   road.hidden=!!vector
+  const streets = level>=17 || level>=15 && !imagery[style] && (style!=='air'||!hasUS())
   const aerial = style === 'air' && hasUS() && level >= 5
   let state = vector ? {ok:1} : paintLayer(
     road,
-    imagery[style] ? style : aerial ? 'air' : 'street',
+    streets ? 'osm' : imagery[style] ? style : aerial ? 'air' : 'street',
   )
-  road.classList.toggle('night', style === 'night')
+  road.classList.toggle('night', style === 'night' || (style==='atlas' && level>=12))
   const info = $('#mapNotice')
   let msg = state.fail
     ? state.ok
       ? 'Some tiles unavailable · Retry'
-      : 'Map service unavailable · Retry'
-    : style === 'air' && !aerial
+      : 'Map tiles unavailable · Retry'
+    : streets ? '' : style === 'air' && !aerial
       ? 'US aerial available at closer U.S. scales'
       : style === 'air' && level > 17
         ? 'Aerial imagery at maximum detail'
@@ -482,11 +494,11 @@ function paintTiles() {
   }
   set(
     '#credit',
-    vector ? 'Natural Earth · MapLibre GL JS' : imagery[style]
+    streets ? '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'+(state.fail?' · Esri fallback':'') : vector ? 'Natural Earth · MapLibre GL JS' : imagery[style]
       ? imageCredit()
       : aerial
         ? '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USDA · USGS The National Map</a>'
-        : '<a href="https://www.esri.com/en-us/legal/terms/data-attributions" target="_blank" rel="noopener">Esri · HERE · Garmin · © OpenStreetMap contributors</a>',
+        : '<a href="https://www.esri.com/en-us/legal/terms/data-attributions" target="_blank" rel="noopener">US Census TIGER · Esri · HERE · Garmin · © OpenStreetMap contributors</a>',
   )
   if (radarOn && frames.length) {
     wxVisible = []

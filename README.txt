@@ -1,4 +1,9 @@
-Omniscope | Version 7.1
+Omniscope 8.6.2 — Extract and double-click Start-Omniscope.cmd. Open Foresight for Chaos & predictability and Coverage & tests. See README-8.6.2.md.
+
+Earlier release notes
+Omniscope 8.6.1 — Extract this folder and double-click Start-Omniscope.cmd. Open Foresight for the 3-state research pilot. See README-8.6.1.md.
+
+Omniscope | Version 7.4 — Start with README-7.4.txt. Earlier module notes follow.
 
 Open Area report to draw or import a study boundary. See AREA.md in the release root.
 Open Planning for Civil engineering and Business development. Choose Exercise for an offline fictional example or Public + local for selected U.S. market profiles, bridge inspections, projects and user data. Click the question mark for help. Export local edits to keep a portable copy. See PLANNING.md in the release root for field names and assumptions. Scores and forecasts support preliminary comparisons only.
@@ -36,9 +41,9 @@ A weather pin can be a polygon reference, first matching NWS zone or county refe
 
 The new products use direct public agency endpoints without embedded keys. Source controls and saved events stay in browser storage. Exports include the integration code and reference points. Live downloads require internet access. See assets/credits.txt and feeds.js for provenance.
 
-Intelligence and Data layers
+Intelligence
 
-The Intelligence tab and Data layers button open the same catalog. Choose All original categories or a named collection. Search across report text and source fields, export the results as JSON or map the matching records with coordinates. Results returns to your filtered list. Exit returns to the previous live or archive mode. A layer map includes all report dates. Overlapping markers can share a dot at small scales. Click any individual record to inspect its original fields.
+The Intelligence tab opens the data catalog. Choose All original categories or a named collection. Search across report text and source fields, export the results as JSON or map the matching records with coordinates. Results returns to your filtered list. Exit returns to the previous live or archive mode. A layer map includes all report dates. Overlapping markers can share a dot at small scales. Click any individual record to inspect its original fields.
 
 U.S. transportation inventories cover all states collectively. Use the state filter and search, open any result for its source fields or export the full selection. The records reflect their source editions. Some sites are closed, private or outside the 50 states. Records without usable coordinates remain searchable.
 
@@ -61,3 +66,5 @@ Select the radar timestamp to change opacity or playback speed and retry missing
 UTC displays include Central Time in Gallatin, Tennessee via America/Chicago. The UTC and local clocks use 24-hour time. CST and CDT automatically follow the selected timestamp. The original source records and exports retain their original values.
 
 Detailed background tiles and radar require internet access. The ZIP includes no cached third-party tiles. Keep attribution visible. Review the provider terms before public or commercial use. The RainViewer API is for personal and educational use. See assets/credits.txt.
+
+7.2: Cameras/Radio page — Camera/Radio toggle at top. Radio: Radio Browser search (70,826 stations), featured BBC/KEXP/WNYC/SWR3/SomaFM/NOAA play in-page; Broadcastify/LiveATC/OpenMHz/KiwiSDR/WebSDR link out per their terms.

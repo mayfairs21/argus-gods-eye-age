@@ -1,42 +1,42 @@
-header strong{font-size:16px;letter-spacing:-.3px}header .bar{gap:20px;font-size:13px}
+header strong{font-size:15px;letter-spacing:-.3px}header .bar{gap:20px;font-size:12px}
 #context{gap:7px}#place{flex:1;max-width:350px}#purpose{color:var(--gold)}#demo{margin-left:auto}
 #map .primary,#map #finish{background:var(--aqua);color:#07211e;font-weight:750;border-color:transparent}
 #map .primary:hover,#map #finish:hover{background:white}
-#draw svg{margin-right:4px} #hint{position:absolute;background:#051321ed;border:1px solid #d6a762;color:var(--gold);border-radius:8px;bottom:75px;left:15px;padding:10px 14px;max-width:80%;pointer-events:none;font-size:13px}
+#draw svg{margin-right:4px} #hint{position:absolute;background:#051321ed;border:1px solid #d6a762;color:var(--gold);border-radius:8px;bottom:75px;left:15px;padding:10px 14px;max-width:80%;pointer-events:none;font-size:12px}
 .topmap{pointer-events:none}.topmap>*{pointer-events:auto}
 #tools{display:flex;gap:5px;padding:12px 15px;position:sticky;top:0;background:#111f30;border-bottom:1px solid #293c54;z-index:1}
-#tools button{padding:7px 9px;white-space:nowrap}#name{flex:1;font-size:13px;min-width:55px}
-#panel{padding-top:20px}#panel p{font-size:13px;line-height:1.65}#panel h1{font-size:26px}
-#panel h2{font-size:17px;display:flex;align-items:center;gap:10px;letter-spacing:-.35px;margin-top:0}
-#panel h2:before{content:attr(data-n);font:11px Mono;color:var(--aqua);border:1px solid #315a5d;border-radius:5px;padding:4px}
-#panel h3{font-size:14px;margin-top:14px}#panel section{padding:19px 0 9px;border-bottom:1px solid var(--line);scroll-margin-top:68px}
+#tools button{padding:7px 9px;white-space:nowrap}#name{flex:1;font-size:12px;min-width:55px}
+#panel{padding-top:20px}#panel p{font-size:12px;line-height:1.65}#panel h1{font-size:25px}
+#panel h2{font-size:16px;display:flex;align-items:center;gap:10px;letter-spacing:-.35px;margin-top:0}
+#panel h2:before{content:attr(data-n);font:10px Mono;color:var(--aqua);border:1px solid #315a5d;border-radius:5px;padding:4px}
+#panel h3{font-size:13px;margin-top:14px}#panel section{padding:19px 0 9px;border-bottom:1px solid var(--line);scroll-margin-top:68px}
 #panel .metrics{grid-template-columns:repeat(3,1fr);margin:17px 0 13px;border-radius:9px}
-#panel .metrics b{font-size:17px}#panel .metrics div{padding:11px 9px}
-#panel .metrics small{font-size:11px}#panel .call{border-color:#efb667;padding:12px 16px;border-radius:0 8px 8px 0}
+#panel .metrics b{font-size:16px}#panel .metrics div{padding:11px 9px}
+#panel .metrics small{font-size:10px}#panel .call{border-color:#efb667;padding:12px 16px;border-radius:0 8px 8px 0}
 #panel .call p{margin-bottom:3px;color:#e1d0b5}
 #panel .jump{display:flex;gap:5px;flex-wrap:wrap;padding-top:10px}
-.jump a{border-radius:5px;font-size:11px;padding:4px 8px;background:#172b3e;color:#bae1f7}
+.jump a{border-radius:5px;font-size:10px;padding:4px 8px;background:#172b3e;color:#bae1f7}
 .jump a:hover{background:#284761}
 #panel ul,#panel ol{padding-left:20px;margin:9px 0}
-#panel li{font-size:13px;margin:6px 0;color:#d0deeb}#panel li::marker{color:var(--aqua)}
-#panel table{width:100%;font-size:12px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#panel li{font-size:12px;margin:6px 0;color:#d0deeb}#panel li::marker{color:var(--aqua)}
+#panel table{width:100%;font-size:11px;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{border-bottom:1px solid var(--line);padding:7px 3px;text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-weight:500}
-.entry{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;break-inside:avoid}
+.entry{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;break-inside:avoid}
 .entry button{float:right;padding:2px 7px;margin-left:5px} .entry a{color:#87cdfd}
-.entry small{margin:3px 0;font-size:11px} .entry .dot{margin-right:8px}
-#panel summary{font-weight:600;font-size:13px}
+.entry small{margin:3px 0;font-size:10px} .entry .dot{margin-right:8px}
+#panel summary{font-weight:600;font-size:12px}
 #panel details{margin:5px 0}#panel details[open]>summary{color:var(--aqua)}
 #panel .flag{color:#ffc47d} #panel .error{color:#ff9c97}
-#panel .chart{display:grid;grid-template-columns:36px auto 82px;align-items:center;gap:8px;font:12px Mono;margin:10px 0}
+#panel .chart{display:grid;grid-template-columns:36px auto 82px;align-items:center;gap:8px;font:11px Mono;margin:10px 0}
 .chart i{height:8px;background:#529ce2;border-radius:2px}.chart i:last-of-type{background:var(--aqua)}.chart span{text-align:right}
-#panel .pill{color:var(--gold);font:12px Mono}#panel .money{font-size:17px;color:#d3ecff}
+#panel .pill{color:var(--gold);font:11px Mono}#panel .money{font-size:16px;color:#d3ecff}
 #panel .watermark{background:#ffc875;color:#291907;font-weight:bold;padding:7px;text-align:center;margin-bottom:14px}
-#peek{overflow-wrap:anywhere}#peek .entry{border:0}#content label{margin:9px 0;font-size:13px}
+#peek{overflow-wrap:anywhere}#peek .entry{border:0}#content label{margin:9px 0;font-size:12px}
 #panel h1,#panel h2,.entry,td{overflow-wrap:anywhere}
 #legend span{white-space:nowrap}#legend i{margin-right:6px}
 @media(min-width:851px){main{grid-template-columns:minmax(0,1fr) clamp(416px,37vw,600px)}}
-@media(max-width:1070px){#context{flex-wrap:wrap}#context>*{font-size:12px;padding:7px}#place{min-width:160px}}
-@media(max-width:850px){header{padding-bottom:6px;gap:7px}header strong{font-size:14px}header .bar{font-size:12px}#context #demo{margin-left:0}#map{height:50dvh}#legend{max-height:64px;overflow:auto}#tools{padding:8px}#tools button{font-size:11px;padding:6px}#hint{bottom:45px;font-size:12px}#map .topmap>*{font-size:11px;padding:7px}#panel h1{font-size:23px}}
+@media(max-width:1070px){#context{flex-wrap:wrap}#context>*{font-size:11px;padding:7px}#place{min-width:160px}}
+@media(max-width:850px){header{padding-bottom:6px;gap:7px}header strong{font-size:13px}header .bar{font-size:11px}#context #demo{margin-left:0}#map{height:50dvh}#legend{max-height:64px;overflow:auto}#tools{padding:8px}#tools button{font-size:10px;padding:6px}#hint{bottom:45px;font-size:11px}#map .topmap>*{font-size:10px;padding:7px}#panel h1{font-size:22px}}
 @media print{
  @page{margin:15mm}
  :root{color-scheme:light}

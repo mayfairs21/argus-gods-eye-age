@@ -10,14 +10,14 @@ const AreaReport=(()=>{
   const list=(a,tag='ul')=>'<'+tag+'>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+tag+'>'
   const purposes={site:'Industrial site',recovery:'Disaster recovery',corridor:'Highway corridor'}
   const groups=[
-    ['Infrastructure','#75c3ff',['bridge','road','gauge','station','building','facility','shelter','assistance','cooling','distribution']],
+    ['Infrastructure','#75c3ff',['bridge','road','gauge','building','facility','shelter','assistance','cooling','distribution']],
     ['Hazards & constraints','#ff9679',['report','track','warning','inundation','flood','wetland','restriction','fire','flag']],
     ['Planning','#f7cd74',['project','site','capital','zoning','soil']],
     ['Surveys','#b2a2fc',['population','land']],
     ['Forecasts','#7ce6e5',['crest']]
   ]
   const color=k=>groups.find(g=>g[2].includes(k))?.[1]||'#94b8ce'
-  const titles={...Recovery.kinds,bridge:'Bridge / culvert',flood:'Flood zone',inundation:'Flood extent',wetland:'Wetland',restriction:'Restriction',zoning:'Zoning',soil:'Soil',facility:'Data center',gauge:'River gauge',station:'Aviation station',land:'Land survey',capital:'Capital proposal',fire:'Fire perimeter',crest:'River forecast',site:'Candidate site',project:'Development',service:'Service report'}
+  const titles={...Recovery.kinds,bridge:'Bridge / culvert',flood:'Flood zone',inundation:'Flood extent',wetland:'Wetland',restriction:'Restriction',zoning:'Zoning',soil:'Soil',facility:'Data center',gauge:'River gauge',land:'Land survey',capital:'Capital proposal',fire:'Fire perimeter',crest:'River forecast',site:'Candidate site',project:'Development',service:'Service report'}
   function item(rec,id){
     const r=rec.raw||rec,k=rec.kind
     const cond=Plan.condition({...r,kind:k})
@@ -47,7 +47,7 @@ const AreaReport=(()=>{
     const local=m.length,area=d.areaM2
     const areaLabel=area<4046.86?num(area,1)+' m²':area<2e6?num(area/4046.8564,2)+' ac':num(area/1e6,2)+' km²'
     let out=(d.exercise?'<div class="watermark">FICTIONAL EXERCISE • Training only</div>':'')+
-      '<div class="eye">Omniscope 7.1 / Area intelligence</div><h1 id="heading">'+esc(d.name)+'</h1><div class="pill">'+purposes[d.purpose]+' · Preliminary screening</div>'+
+      '<div class="eye">Omniscope 8.6.3 / Area intelligence</div><h1 id="heading">'+esc(d.name)+'</h1><div class="pill">'+purposes[d.purpose]+' · Preliminary screening</div>'+
       '<p>'+esc(regions.map(r=>r.name+' ('+num(r.share*100,2)+'%)').join(' · ')||'Outside resolved county coverage')+'</p>'+
       '<div class="metrics">'+[[areaLabel,'Study area'],[num(local),'Spatial matches'],[num(d.gaps.length),'Evidence gaps']].map(([v,n])=>'<div><b>'+v+'</b><small>'+n+'</small></div>').join('')+'</div>'+
       '<div class="call"><b>'+(d.concerns.length?'Review mapped constraints':d.gaps.length?'Further evidence needed':'Verify field conditions')+'</b>'+
@@ -70,7 +70,7 @@ const AreaReport=(()=>{
       '<div class="jump">'+sections.map((s,i)=>'<a href="#part'+(i+1)+'">'+s+'</a>').join('')+'</div>'
     out+=section(1,table(infra,'No mapped infrastructure records intersect this boundary.')+
       '<p>'+ (d.poor?num(d.poor)+' poor-condition records. ':'')+'Counts can include separate segments or phases. Stations indicate observation points. Access and service capacity need verification.</p>'+
-      records(infra)+(d.near.length?details('Outside the boundary · within 5 km ('+num(d.near.length)+')','<p>Selected bridges, gauges, aviation stations and relief locations by straight-line distance to the edge.</p>'+d.near.map((r,i)=>item(r,i+local)).join('')):''))
+      records(infra)+(d.near.length?details('Outside the boundary · within 5 km ('+num(d.near.length)+')','<p>Selected bridges, gauges and relief locations by straight-line distance to the edge.</p>'+d.near.map((r,i)=>item(r,i+local)).join('')):''))
     out+=section(2,(d.estimate?'<div class="money">≈ '+num(d.estimate.people)+' people</div><p>Area-weighted estimate for '+pct(d.estimate.coverage)+' of the outline. Assumes uniform population within each source polygon. Small sites may be especially misleading.</p>':'<p>Boundary population unknown. Add Census tracts or supply non-overlapping population polygons.</p>')+records(['population'])+
       (market.length?'<h3>Whole-county context</h3><p>County totals are shown separately. Percentages by the report title describe land overlap with the outline.</p>':'<p>No county profile available.</p>')+
       market.map(({name,market:v})=>'<h3>'+esc(name)+'</h3><table>'+[['2025 population',num(v.pop)],['Median household income','$'+num(v.income)],['Labor participation',v.labor==null?'—':pct(v.labor/100)],['Broadband households',v.broadband==null?'—':pct(v.broadband/100)],['Employer establishments',num(v.firms)]].map(([n,a])=>'<tr><td>'+n+'</td><td>'+a+'</td></tr>').join('')+'</table><small>'+src(v)+' · Mixed reference periods</small>').join(''))

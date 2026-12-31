@@ -78,7 +78,7 @@ const AreaCore=((T,P,R)=>{
     const edge=T.flatten(T.polygonToLine(z)).features
     for(const rec of db.items){
       const {kind:k,geometry:g,raw:r}=rec
-      const point=g.type==='Point',canLocate=point&&['gauge','bridge','station','shelter','assistance'].includes(k)
+      const point=g.type==='Point',canLocate=point&&['gauge','bridge','shelter','assistance'].includes(k)
       if(!R.overlap(canLocate?nearbyBox:box,rec.box))continue
       tested(k+' '+r.name,()=>{
         const f=feature(g),poly=/Polygon/.test(g.type)
@@ -154,7 +154,7 @@ const AreaCore=((T,P,R)=>{
       'Request written zoning confirmation and utility capacity for the proposed load.',
       'Review site drainage, foundation conditions and long-term flood exposure before committing capital.'
     ]
-    return {version:'7.1',created:new Date().toISOString(),purpose,boundary:z,areaM2:area,perimeterKm:edge.reduce((sum,f)=>sum+T.length(f),0),
+    return {version:'8.6.3',created:new Date().toISOString(),purpose,boundary:z,areaM2:area,perimeterKm:edge.reduce((sum,f)=>sum+T.length(f),0),
       regions,counts,coverage,estimate,change,poor,active,concerns,gaps,actions,warnings,errors,matches,near,context,
       sources:db.sources,issue:db.forecast?.t,archived:db.forecast?.archived,window:db.window,
       method:'Screening only. Points include edges. Lines include touches. Polygons require shared area. Nearby points are outside within 5 km. County data are whole-county context. Coverage gaps are unknown. See AREA.md.'}

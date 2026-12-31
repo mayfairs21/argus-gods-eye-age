@@ -128,7 +128,7 @@ const MON=(()=>{
         closePanel();changeMode(true,true)
         focus=liveMatch(a)
         $('#clearArea').hidden=false;$('#clearArea').textContent='× Clear area · '+a.name
-        publicTypes.forEach(t=>t.on=true);refresh();fly(a.lat,a.lon,zoomFor(a.km),a.name)
+        publicTypes.forEach(t=>t.on=t!==gaugesLive || !!extraOn.gauges);refresh();fly(a.lat,a.lon,zoomFor(a.km),a.name)
       }
       $('#study'+i).onclick=()=>sendArea(a)
       $('#look'+i).onclick=()=>{scope=a.id;open('links')}

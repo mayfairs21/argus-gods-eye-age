@@ -24,7 +24,7 @@ const AGE4=(()=>{
     float r=length(p);
     if(r>1.){
       float glow=(0.57*exp(-72.*(r-1.))+0.16*exp(-11.*(r-1.)))*haze;
-      color=vec4(.15,.56,1.,glow);return;
+      color=vec4(vec3(.15,.56,1.)*glow,glow);return;
     }
     float z=sqrt(max(0.,1.-dot(p,p)));
     float sn=sin(camera.x),cs=cos(camera.x);
@@ -50,7 +50,7 @@ const AGE4=(()=>{
   function gpu(night,topo){
     if(new URLSearchParams(location.search).has('canvas'))return
     try{
-      gl=planet.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,depth:false})
+      gl=planet.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false})
       if(!gl)throw Error('WebGL unavailable')
       program=gl.createProgram()
       for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
@@ -87,7 +87,7 @@ const AGE4=(()=>{
     $('#spin').disabled=flat
     if(!api.gpuReady||!gl||r<=0)return false
     if(planet.width!==earth.width||planet.height!==earth.height){planet.width=earth.width;planet.height=earth.height}
-    gl.viewport(0,0,planet.width,planet.height)
+    gl.viewport(0,0,planet.width,planet.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
     const u=k=>gl.getUniformLocation(program,k)
     sunTime=now||instant()
     // Approximate solar declination and equation of time (fractional year).
@@ -124,7 +124,7 @@ const AGE4=(()=>{
           try{overlay=new deck.MapboxOverlay({interleaved:false,layers:[]});map.addControl(overlay)}catch(e){console.warn(e)}
           if(flat)draw()
         })
-        $('#atlas').hidden=!flat||style!=='atlas'
+        $('#atlas').hidden=!flat||style!=='atlas'||level>=12
         if(flat)draw()
       }).catch(vectorError)
     }
@@ -147,7 +147,7 @@ const AGE4=(()=>{
   function plot(on,fast){
     circles=[]
     const density=mode==='density'
-    const deckOn=density&&flat&&style==='atlas'&&overlay&&!mapFailed
+    const deckOn=density&&flat&&style==='atlas'&&level<12&&overlay&&!mapFailed
     if(overlay&&!deckOn && lastLayer!==false){overlay.setProps({layers:[]});lastLayer=false}
     if(mode==='dots'||!window.Supercluster)return false
     
@@ -208,6 +208,9 @@ const AGE4=(()=>{
       show(num(n)+' mapped reports','<div class="bar">'+btn('groupZoom','Search','Zoom to area')+
        (offset?btn('groupPrev','ChevronLeft','Previous'):'')+(offset+40<n?btn('groupNext','ChevronRight','Next'):'')+
        '</div><p class="note">'+(offset+1)+'–'+(offset+list.length)+' of '+num(n)+' · Nearby positions grouped at this zoom. Counts are reports, not distinct incidents.</p><div id="clusterRows">'+list.map(item).join('')+'</div>')
+      const host=document.createElement('div')
+      $('#clusterRows').before(host)
+      if(typeof nearbyPanel==="function")nearbyPanel(host,{lat:a,lon:b},page,true)
       $('#groupZoom').onclick=()=>{closePanel();fly(a,b,Math.min(19,Math.max(z+2,next+1,4)),'Cluster area')}
       if($('#groupNext'))$('#groupNext').onclick=()=>{offset+=40;page()}
       if($('#groupPrev'))$('#groupPrev').onclick=()=>{offset-=40;page()}

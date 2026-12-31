@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Area Intelligence Report · Omniscope 8.6.3</title>
+<link rel="icon" href="assets/OmniscopeLogo.webp">
+<link rel="stylesheet" href="recovery.css"><link rel="stylesheet" href="area.css">
+<script defer src="assets/fflate.js?v=863"></script><script defer src="vendor/turf.js?v=863"></script>
+<script defer src="recovery-core.js?v=863"></script><script defer src="recovery-map.js?v=863"></script><script defer src="recovery-data.js?v=863"></script>
+<script defer src="plan-core.js?v=863"></script><script defer src="plan-data.js?v=863"></script>
+<script defer src="area-core.js?v=863"></script><script defer src="area-data.js?v=863"></script><script defer src="area-report.js?v=863"></script><link rel="stylesheet" href="atlas.css"><script defer src="atlas-core.js?v=863"></script><script defer src="atlas-report.js?v=863"></script><script defer src="area.js?v=863"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="index.html"><img src="assets/OmniscopeLogo.webp" alt=""><span>OMNI<b>SCOPE</b></span><small>8.6.3</small></a>
+<strong>Area Intelligence Report</strong>
+<div class="bar"><a href="planning.html">Planning</a><a href="recovery.html">Recovery</a><a href="pulse.html">Pulse ↗</a></div>
+</header>
+<section id="context" inert>
+<input type="search" id="place" list="counties" placeholder="County, FIPS or lat, lon" aria-label="Go to US county, FIPS or latitude, longitude"><datalist id="counties"></datalist>
+<button id="county">Use county</button>
+<select id="purpose" aria-label="Assessment purpose"><option value="site">Industrial site</option><option value="recovery">Disaster recovery</option><option value="corridor">Highway corridor</option></select>
+<button id="import">Open GeoJSON</button><input hidden type="file" id="file" accept=".json,.geojson">
+<button id="online">Add public layers</button>
+<button id="demo">Try exercise</button>
+<button id="help" aria-label="Help">?</button>
+</section>
+<main>
+<section id="map">
+<canvas id="surface" aria-label="Study map. Drag to pan, scroll to zoom, click to draw." tabindex="0"></canvas>
+<div class="topmap" inert>
+<button id="draw" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7L15 3L21 16L8 21Z"/><path stroke-width="4" stroke-linecap="round" d="M4 7h.1M15 3h.1M21 16h.1M8 21h.1"/></svg> Draw area</button>
+<button id="undo" hidden>Undo</button><button id="finish" hidden>Finish report</button><button id="cancel" hidden>Cancel</button>
+<select id="base" aria-label="Basemap"><option value="atlas">Night atlas</option><option value="street">Streets</option><option value="air">US aerial</option><option value="sat">Satellite</option></select>
+<button id="fit">Fit area</button>
+</div>
+<div id="hint" hidden></div>
+<div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Zoom to county">⌂</button></div>
+<div id="peek" hidden></div>
+<div id="legend" hidden></div>
+<div id="foot"><span id="scale"></span><span id="credit"></span></div><input type="range" hidden id="swipe">
+</section>
+<aside><div id="tools" hidden><input id="name" maxlength="110" aria-label="Report name"><button id="print">Print / PDF</button><button id="export">JSON</button><button id="geo">GeoJSON</button></div>
+<div id="panel"><h1>Opening area records…</h1><p>Reading maps, surveys and county forecasts.</p></div></aside>
+</main>
+<dialog id="dialog"><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
+<div id="message" role="status" hidden></div>
+</body></html>

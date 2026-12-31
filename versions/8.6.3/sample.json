@@ -1,0 +1,12 @@
+{
+ "events":[
+ {"category":"broadcast","authorized":true,"source":"Exercise Radio","transcript":"EXERCISE • Flood water reported near Gallatin","lat":36.39,"lon":-86.45,"ts":1798556400,"precision":"town"},
+ {"category":"bulletin","source":"Exercise Public Works","title":"EXERCISE • Road closed due to flooding","lat":36.4,"lon":-86.45,"ts":1798557000,"precision":"town"},
+ {"category":"power_outage","source":"Exercise Utility","title":"EXERCISE • Power outage","lat":36.41,"lon":-86.46,"ts":1798557600,"precision":"town"}
+ ],
+ "metrics":[
+ {"fips":"47165","ts":1798300800,"source":"FICTIONAL baseline","population":200000,"unserved":12000,"services":25,"customers":85000,"power":85000,"water":54000,"roads":580,"housing":78000,"needs":100,"aid":1600,"developed":12000,"forest":24000,"permits":150,"jobs":50000,"firms":2800,"damaged":0},
+ {"fips":"47165","ts":1798557600,"source":"FICTIONAL impact","power":60000,"water":45000,"roads":480,"housing":76000,"needs":5000,"aid":1000},
+ {"fips":"47165","ts":1798564800,"source":"FICTIONAL update","population":200000,"unserved":18000,"services":25,"customers":85000,"power":80000,"water":53000,"roads":560,"housing":77000,"needs":1200,"aid":1450,"developed":12010,"forest":23980,"permits":120,"jobs":48000,"firms":2780,"damaged":1100}
+ ]
+}

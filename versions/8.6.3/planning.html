@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planning · Omniscope 7.1</title>
+<link rel="icon" href="assets/OmniscopeLogo.webp"><link rel="stylesheet" href="recovery.css"><link rel="stylesheet" href="plan.css">
+<script defer src="assets/fflate.js?v=863"></script><script defer src="assets/icons.js?v=863"></script><script defer src="vendor/turf.js?v=863"></script>
+<script defer src="recovery-core.js?v=863"></script><script defer src="recovery-map.js?v=863"></script><script defer src="plan-core.js?v=863"></script><script defer src="plan-data.js?v=863"></script><script defer src="plan.js?v=863"></script>
+</head><body>
+<header><a class="brand" href="index.html"><img src="assets/OmniscopeLogo.webp" alt=""><span>OMNI<b>SCOPE</b></span><small>8.6.3</small></a>
+<div class="choose"><button id="civil">Civil engineering</button><button id="business">Business development</button></div>
+<div class="bar"><a id="toArea" class="back" href="area.html">Area report</a><a class="back" href="recovery.html">Recovery</a><a class="back" href="pulse.html">Pulse ↗</a></div></header>
+<nav id="tabs" aria-label="Planning"></nav>
+<section id="context">
+<input id="place" type="search" list="places" placeholder="County or FIPS" aria-label="US county"><datalist id="places"></datalist>
+<select id="mode" aria-label="Workspace"><option value="work">Public + local</option><option value="demo">Exercise</option></select>
+<span id="contextNote"></span>
+<button id="load">Import</button><input id="file" type="file" accept=".json" hidden>
+<button id="save">Export</button><button id="help" aria-label="Help">?</button>
+</section>
+<main>
+<section id="map">
+<canvas id="surface" tabindex="0" aria-label="Planning map. Pan with arrows and zoom with plus or minus."></canvas>
+<div class="topmap"><select id="base" aria-label="Basemap"><option value="atlas">Night atlas</option><option value="street">Streets</option><option value="air">US aerial</option><option value="sat">Satellite</option></select><button id="fit">Fit data</button><span id="tag"></span></div>
+<div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Center county">⌂</button></div>
+<div id="comparison" hidden><span>Before</span><input type="range" min="0" max="100" value="50" id="swipe" aria-label="Image divider"><span>After</span></div>
+<div id="peek" hidden></div><div id="legend"></div>
+<div id="foot"><span id="scale"></span><span id="credit"></span></div>
+</section>
+<aside><div id="panel">Opening planning records…</div></aside></main>
+<dialog id="dialog"><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
+<div id="message" role="status" hidden></div>
+</body></html>

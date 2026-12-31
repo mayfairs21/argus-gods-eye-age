@@ -1,0 +1,45 @@
+OMNISCOPE 7.4   /   Diplomat
+
+Open Start-Omniscope.cmd, then select Diplomat in the globe navigation. Python 3.9 or newer is recommended. The Windows launcher and launch.py serve the same site. On narrow screens use the menu. The satellite and incident tools remain separate.
+
+READ THE DESK
+The opening view keeps routine weather bulletins separate. Switch collections for weather or all records. Search original or English text, choose an issuing authority, a subject, a category or a source. Select a release to see its evidence. Selecting a subject searches for other releases discussing it. Clear resets to all collections. Export CSV or JSON for the current selection. JSON preserves strings exactly. CSV guards against formula execution by prefixing potentially unsafe cells.
+
+The issuing authority comes from the selected channel or the export record. Subjects come from explicit fields or text matches across aliases, country names and organizations. Matches can include incidental references and miss names in other scripts. Ambiguous place names require review. The issuer is excluded from inferred subjects. No dateline is turned into an event location. The article link is authoritative over the classification. An export link or intermediary record may require a further click. ReliefWeb provider names are retained rather than treating every report as a UN declaration.
+
+The six topic labels are heuristic. A feed-specific label takes precedence over keyword rules. Other records can remain unclassified. Archived examples can have editorial summaries. Feeds may contain only titles, abstracts or excerpts. A weather record can be a past, cancelled or upcoming bulletin. Consult the actual issuing service for current validity.
+
+DIPLOMATIC PULSE
+Open the Diplomatic Pulse link at the top. Export a CSV or JSON selection and use Import CSV / JSON. This integration also accepts QCRI's Elasticsearch hits.hits and bulk newline-delimited JSON. The public site is not assumed to be a live API. Import records must contain a title or text and an HTTP(S) document URL. The importer reports skipped records. The browser stores local records in this profile only. Back up important work with JSON. Clear local imports only affects this feature.
+
+Recognized QCRI fields include country, title, statement, posted_date, language and url. Other accepted fields include issuer, subjects (array or pipe-separated), category, english_title and english_body. Prefer full dates and ISO country codes. An original document URL should link to a specific release. A feed page alone cannot establish authorship.
+
+Coverage > QCRI directory lists 263 historical addresses for 179 countries. These are reference links, not verified connections. Domain owners and paths may change. The published source is QCRI / HBKU, DiplomaticPulse, revision 23fddc55fc206db57f19fe3bc54b7f3c9f44c2cc, ES/config/init_indices/urlconfig.json. See diplomat/QCRI-LICENSE.txt. The software uses an independent collector. It does not run the repository's crawlers or use its private services.
+https://github.com/qcri/DiplomaticPulse
+https://diplomaticpulse.org/
+
+COVERAGE
+The roster contains 193 UN member states and two observer states (Holy See and State of Palestine). International organizations are listed separately. Country identifiers use ISO 3166 and English display names. A country in the roster need not have a working feed. A reference in another country's release never counts as issuer coverage.
+
+Active means the last check returned at least one usable record within the last 24 hours. A source can still have old content. Compare the newest dated item and the last successful check. No usable records can mean an empty feed or a format change. Failed sources keep saved records and display the most recent error. A 403 is an access refusal. Check publisher terms instead of retrying aggressively. Optional feeds are off until enabled. The counts on the coverage page track records returned per check, before deduplication. The desk groups repeated entries by document, title, date and issuer. Older material is limited to 2,500 cached rows per connector, and upstream collection windows differ. Back up snapshots for a permanent archive.
+
+The roster reports active non-weather member data separately. Weather-only coverage does not establish ministry coverage. WMO lists national publishers and is not the author of their alerts. The registry in diplomat/sources.json lists source websites, direct endpoints and official references. WMO data directory and publisher links come from https://severeweather.wmo.int/sources.html and https://severeweather.wmo.int/json/sources.json . The registry includes a selected default set and additional opt-in entries. Coverage CSV exports the source registry or directory currently selected.
+
+COLLECTION
+When Diplomat opens on the launcher, it requests a refresh if the snapshot is over one hour old. Refresh sources requests a check manually with a five-minute cooldown. There is no background process when the launcher is closed. Page collectors check robots.txt, and a failed permission check can prevent retrieval. The UK adapter reads Foreign Office Atom and tries Content API enrichment for up to three recent news items. Do not treat a successful feed check as proof of full-text coverage.
+
+For the VM, run python3 tools/diplomat.py from the release folder. Persist site/diplomat/snapshot.json between runs, allow one writer and publish the updated file alongside the static site. Hourly collection is a starting point, subject to each provider's terms. Cloudflare mode reloads the published snapshot. Do not publish environment variables, credentials or private exports. This release does not change your server.
+
+Optional environment variables apply to the Python process before launch.
+DIPLOMAT_EXPORT_URL   HTTPS address of an authorized, directly downloadable Diplomatic Pulse JSON or CSV export. Leave empty for browser imports only. Do not enter a search page.
+RELIEFWEB_APPNAME   Supply your approved ReliefWeb application name. See https://apidoc.reliefweb.int/ .
+DIPLOMAT_WMO   Additional comma-separated two-letter codes, for example NO,NL,JP. Only configured feeds for those codes are eligible. ALL checks every optional feed and may take several minutes. Respect publisher access rules.
+
+ENGLISH TRANSLATION
+Original fields are retained. Supplied translations and a small English headline dictionary are available offline. For other languages, select the source language and Translate into English in a browser supporting on-device Translator. It may need a language pack. Export the selection to keep session translations.
+
+For automatic collector translation, set DIPLOMAT_TRANSLATE_URL to a LibreTranslate-compatible /translate endpoint, such as http://127.0.0.1:5000/translate on a configured local server. DIPLOMAT_TRANSLATE_KEY is optional. The collector submits original text only to the configured service. Use only an authorized service. It tries up to 25 untranslated fields per run and retains successful translations. A failed translation leaves the original in place. Browser-only imports remain local. See https://docs.libretranslate.com/api/operations/translate/ .
+No translation engine or paid credentials are bundled. Verify wording against the original before acting on translations.
+
+VALIDATION
+From the release root run python -m tools.check_diplomat and node tools/check-diplomat.cjs. The JavaScript test uses a simulated document and the bundled snapshot. The Python regression uses fixtures. Live status is available in Coverage.

@@ -1,0 +1,55 @@
+#labButtons button{padding:8px 6px;gap:5px}
+#matches5{background:#ffcb7e;color:#001923;padding:2px 4px;border-radius:4px;font:600 10px Mono}
+#clearArea{margin:10px auto;color:#7dffcb;font:12px Inter;overflow-wrap:anywhere}
+.mDesk{color:#e2f5ff;font:13px/1.5 Inter}
+.mHead,.mResult,.mHistory,.mDots{display:flex;align-items:center;gap:8px}
+.mHead{flex-wrap:wrap}
+.mHead b{margin-right:auto;font-size:15px;overflow-wrap:anywhere}
+.mHead button,#drawTools button{font:500 12px Inter;padding:9px 13px;border-radius:8px;color:#abebff;background:#102737;border:1px solid #264456}
+.mTabs button[aria-pressed=true],#aCircle,#mReplay,#endArea{background:#82ecd8;color:#03282f}
+.mHead button:hover,#drawTools button:hover{border-color:#63dccc;filter:brightness(1.18)}
+.mHead button:disabled{opacity:.4}
+.mTabs{border-bottom:1px solid #243c4d;padding-bottom:16px;margin-bottom:20px}
+#mScope{margin-left:auto;max-width:210px}
+.mTitle b{font-size:20px;color:#7eedd3}
+.mDesk p,.mDesk small,.mDesk label,.mDesk summary{color:#abbfd0;font:12px/1.6 Inter}
+.mDesk small{display:block}
+.mDesk .mCover,.mDesk summary{color:#8eeed7}
+.mDesk summary{cursor:pointer;padding:13px 0}
+.mResult,.mPair{width:100%;text-align:left;border-bottom:1px solid #1c3342;justify-content:space-between;padding:13px 8px;gap:15px;overflow-wrap:anywhere}
+.mResult b{color:#eff9ff;font:600 14px/1.7 Inter}
+.mResult span:first-child{flex:1}
+.mResult:hover{background:#102332}
+.mResult strong,.mPair strong{color:#85f3d3;font:500 14px Mono;min-width:62px;text-align:right}
+.mResult strong{white-space:nowrap}
+.mBars{display:flex;align-items:flex-end;gap:3px;height:33px;width:125px;flex-shrink:0}
+.mBars i{flex:1;background:#448baa;border-radius:2px}
+.mBars i:last-child{background:#ffbc77}
+.mHistory .mBars{width:35%;height:80px}
+.mHistory{margin:24px 0;gap:25px}
+.bottom{justify-content:center;margin-top:14px}
+.mWatch{background:#0c1926;border:1px solid #233c4d;border-radius:12px;padding:16px;margin:14px 0}
+.mWatch .mHead span{color:#89ecd9;font:12px Mono}
+.mForm{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.mForm label{flex:auto;min-width:120px}
+.mForm input,.mForm select{display:block;width:100%}
+.mForm input[type=number]{max-width:140px}
+body.drawing #markers{display:none}
+#drawTools{position:absolute;top:calc(var(--gap) + 50px);left:var(--cx);transform:translateX(-50%);padding:6px 10px;display:flex;align-items:center;gap:6px;z-index:7;color:#ffd489;font:12px Mono;white-space:nowrap}
+@media(max-width:720px){
+.mHead button,#drawTools button{font-size:11px;padding:8px}
+#mScope{margin:0;max-width:100%}
+#drawTools{flex-wrap:wrap;justify-content:center;width:280px}
+#pointCount{flex-basis:100%;text-align:center}
+.mResult{padding:10px 0;gap:6px}
+.mResult .mBars,.mDots{display:none}
+.mResult strong{min-width:40px}
+.mHistory{flex-direction:column}
+.mHistory .mBars{width:100%}
+}
+.mResult,.mResult span,.mHead button,#clearArea{white-space:normal;min-width:0;overflow-wrap:anywhere}
+.mForm label{min-width:0;flex-basis:128px}
+.mForm select,.mForm input,#hArea{max-width:100%}
+#body .mDesk p{font:12px/1.58 Inter}
+#hArea{max-width:55%}
+#dialogTitle{overflow-wrap:anywhere;max-height:57px;overflow:auto}
